@@ -1,5 +1,5 @@
 import { LOCALES, Locale, expectPageUrl, pagePath } from '../../support/pages';
-import { expect, test } from '../../support/test';
+import { NEW_ONLY, expect, test } from '../../support/test';
 import {
   expectHighlighted,
   expectScrolledTo,
@@ -10,9 +10,19 @@ import {
 import { EXAMPLES_TABLES } from './examples';
 import { SECTIONS } from './sections';
 
-const TEXT: Record<Locale, { copied: string; goToEditor: string }> = {
-  'pt-BR': { copied: 'Copiado para a área de transferência.', goToEditor: 'Ir para o Editor' },
-  'en-US': { copied: 'Copied to the clipboard.', goToEditor: 'Go to Editor' },
+const TEXT: Record<Locale, { copied: string; goToEditor: string; techniquesTable: string }> = {
+  'pt-BR': {
+    copied: 'Copiado para a área de transferência.',
+    goToEditor: 'Ir para o Editor',
+    techniquesTable:
+      'Exemplos de instruções básicas com indicação de técnica e seus resultados na tablatura',
+  },
+  'en-US': {
+    copied: 'Copied to the clipboard.',
+    goToEditor: 'Go to Editor',
+    techniquesTable:
+      'Examples of basic instructions with technique indication and their outcomes in the tablature',
+  },
 };
 
 for (const locale of LOCALES) {
@@ -52,6 +62,19 @@ for (const locale of LOCALES) {
 
       expect(await readExamplesTables(page)).toEqual(EXAMPLES_TABLES[locale]);
     });
+
+    // The old app names this table in Portuguese in both languages.
+    test(
+      'names the table of techniques in the page language',
+      { tag: NEW_ONLY },
+      async ({ page }) => {
+        await page.goto(path);
+
+        await expect(
+          page.getByRole('table', { name: TEXT[locale].techniquesTable, exact: true })
+        ).toBeVisible();
+      }
+    );
 
     test('copies an instruction and confirms it', async ({ page, context }) => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -104,6 +127,19 @@ for (const locale of LOCALES) {
 
     test.describe('table of contents', () => {
       test.skip(({ isMobile }) => isMobile, 'Hidden on small screens');
+
+      // The old app only fills it after its scripts run.
+      test.describe('without scripts', { tag: NEW_ONLY }, () => {
+        test.use({ javaScriptEnabled: false });
+
+        test('is already in the page', async ({ page }) => {
+          await page.goto(path);
+
+          await expect(tableOfContents(page, locale).getByRole('link')).toHaveText(
+            sections.map(({ name }) => name)
+          );
+        });
+      });
 
       test('its links lead to the sections', async ({ page }) => {
         await page.goto(path);
