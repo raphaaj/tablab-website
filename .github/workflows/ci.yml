@@ -35,8 +35,7 @@ jobs:
     timeout-minutes: 30
     env:
       # Comma-separated features to test. Empty means all of them.
-      # Only the features already ported to the new app. Each ticket that ports one adds it here.
-      E2E_FEATURES: navigation,about,home,api-compile,editor
+      E2E_FEATURES: ""
     steps:
       - uses: actions/checkout@v7
       # Installs the version pinned in package.json.

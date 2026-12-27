@@ -245,6 +245,13 @@
           "message": "Por favor, tente novamente em alguns instantes."
         }
       }
+    },
+    "download": {
+      "label": "Salvar tablatura",
+      "error": {
+        "title": "Falha ao salvar tablatura",
+        "message": "Ocorreu um erro inesperado ao salvar a tablatura. Por favor, tente novamente em alguns instantes."
+      }
     }
   },
   "tablature": {

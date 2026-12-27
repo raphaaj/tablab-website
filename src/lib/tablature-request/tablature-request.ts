@@ -10,6 +10,8 @@ export const tablatureRequestSchema = z.strictObject({
   title: z.string().nullish(),
 });
 
+export type TablatureRequest = z.infer<typeof tablatureRequestSchema>;
+
 export const compileTablatureRequestSchema = tablatureRequestSchema.extend({
   rowsLength: z.int().min(15).max(500),
 });

@@ -3,6 +3,7 @@ import type { TablatureInstructionCompilationError } from '@/lib/tablature-compi
 import type {
   CompileTablatureRequest,
   CompileTablatureResponse,
+  TablatureRequest,
 } from '@/lib/tablature-request/tablature-request';
 
 export type TablatureApiRequestOptions = {
@@ -39,4 +40,27 @@ export async function requestTablatureCompilation(
   }
 
   throw new Error(`The tablature could not be compiled (status ${response.status})`);
+}
+
+/** Creates the PDF of a tablature through the API. Rejects when it fails for any reason. */
+export async function requestTablaturePdf(
+  request: TablatureRequest,
+  { locale, signal }: TablatureApiRequestOptions
+): Promise<Blob> {
+  const response = await fetch('/api/tablature/download', {
+    method: 'POST',
+    body: JSON.stringify(request),
+    headers: {
+      Accept: 'application/pdf',
+      'Accept-Language': locale,
+      'Content-Type': 'application/json',
+    },
+    signal,
+  });
+
+  if (response.status !== 200) {
+    throw new Error(`The tablature could not be downloaded (status ${response.status})`);
+  }
+
+  return response.blob();
 }

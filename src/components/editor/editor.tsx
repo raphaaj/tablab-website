@@ -1,6 +1,7 @@
 'use client';
 
 import CompilationErrorsAlert from '@/components/editor/compilation-errors-alert';
+import DownloadButton from '@/components/editor/download-button';
 import EditorForm, {
   DEFAULT_EDITOR_FORM_VALUES,
   EditorFormValues,
@@ -12,6 +13,7 @@ import { useStateAcrossLanguages } from '@/hooks/use-state-across-languages';
 import { useTablatureCompilation } from '@/hooks/use-tablature-compilation';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
+import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import { useLocale, useTranslations } from 'next-intl';
 import { FC, ReactNode, useRef } from 'react';
@@ -94,11 +96,16 @@ const Editor: FC<EditorProps> = ({ children }) => {
         )}
 
         {compilation.status === 'compiled' && (
-          <Tablature
-            blocks={compilation.tablature.tablature}
-            observations={compilation.tablature.observations}
-            title={compilation.tablature.title}
-          />
+          <>
+            <Tablature
+              blocks={compilation.tablature.tablature}
+              observations={compilation.tablature.observations}
+              title={compilation.tablature.title}
+            />
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
+              <DownloadButton tablature={compilation.tablature} />
+            </Box>
+          </>
         )}
 
         {compilation.status === 'invalid' && (
