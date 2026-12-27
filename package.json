@@ -20,8 +20,8 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:e2e": "playwright test",
     "test:coverage": "pnpm test --coverage",
-    "lint": "eslint",
-    "lint:fix": "eslint --fix",
+    "lint": "eslint src e2e \"*.{ts,mjs}\"",
+    "lint:fix": "eslint --fix src e2e \"*.{ts,mjs}\"",
     "prettier:check": "prettier --ignore-path .gitignore --check src/ e2e/ \"*.{ts,mjs}\"",
     "prettier:write": "prettier --ignore-path .gitignore --write src/ e2e/ \"*.{ts,mjs}\""
   },
