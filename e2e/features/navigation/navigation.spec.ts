@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
 import { LOCALES, Locale, PAGES, PageName, expectPageUrl, pagePath } from '../../support/pages';
-import { expect, test } from '../../support/test';
+import { NEW_ONLY, expect, test } from '../../support/test';
 import {
   brandLink,
   controlsWithTooltip,
@@ -158,4 +158,24 @@ test('the menu closes with Escape or a click outside, staying on the page', asyn
     await expect(menuItem).toBeHidden();
     await expectPage(page, 'about', 'pt-BR');
   }
+});
+
+// The old version shows the desktop bar on every screen until scripts load.
+test('loading scripts does not move the page', { tag: NEW_ONLY }, async ({ page, browser }) => {
+  const contentTop = async (target: Page) => {
+    const box = await target.getByRole('main').boundingBox();
+    return box?.y;
+  };
+  const withoutScripts = await browser.newContext({
+    ...test.info().project.use,
+    javaScriptEnabled: false,
+  });
+  const pageWithoutScripts = await withoutScripts.newPage();
+  await pageWithoutScripts.goto(pagePath('home', 'pt-BR'));
+  const initialTop = await contentTop(pageWithoutScripts);
+  await withoutScripts.close();
+
+  await page.goto(pagePath('home', 'pt-BR'), { waitUntil: 'networkidle' });
+
+  expect(await contentTop(page)).toBe(initialTop);
 });

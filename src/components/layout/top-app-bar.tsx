@@ -20,14 +20,17 @@ import { FC, useState } from 'react';
 export interface TopAppBarProps {
   locale: string;
   currentPath: string;
-  showMenu?: boolean;
 }
 
 export const HIGHLIGHT_OPACITY = 1;
 
 export const LOWLIGHT_OPACITY = 0.6;
 
-const TopAppBar: FC<TopAppBarProps> = ({ showMenu = false, currentPath, locale }) => {
+// Mobile has these controls in the bottom bar. They are hidden with CSS, because the prerendered page
+// doesn't know the screen size, and would move once scripts removed them.
+const HIDDEN_ON_MOBILE = { display: { xs: 'none', sm: 'block' } };
+
+const TopAppBar: FC<TopAppBarProps> = ({ currentPath, locale }) => {
   const t = useTranslations('layout');
 
   const [translationMenuAnchorElement, setTranslationMenuAnchorElement] =
@@ -60,109 +63,105 @@ const TopAppBar: FC<TopAppBarProps> = ({ showMenu = false, currentPath, locale }
           </TypographyFontBrand>
         </MuiLink>
 
-        {showMenu && (
-          <>
-            <Box sx={{ flexGrow: 1 }}></Box>
+        <Box sx={{ ...HIDDEN_ON_MOBILE, flexGrow: 1 }}></Box>
 
-            <Box component="nav">
-              <Button
-                sx={{
-                  opacity: currentPath === '/' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
-                }}
-                color="inherit"
-                component={Link}
-                href="/"
-                aria-label={t('navigation.homeLink.descriptiveLabel')}
-              >
-                {t('navigation.homeLink.shortLabel')}
-              </Button>
+        <Box component="nav" sx={HIDDEN_ON_MOBILE}>
+          <Button
+            sx={{
+              opacity: currentPath === '/' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
+            }}
+            color="inherit"
+            component={Link}
+            href="/"
+            aria-label={t('navigation.homeLink.descriptiveLabel')}
+          >
+            {t('navigation.homeLink.shortLabel')}
+          </Button>
 
-              <Button
-                sx={{
-                  opacity: currentPath === '/editor' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
-                }}
-                color="inherit"
-                component={Link}
-                href="/editor"
-                aria-label={t('navigation.editorLink.descriptiveLabel')}
-              >
-                {t('navigation.editorLink.shortLabel')}
-              </Button>
+          <Button
+            sx={{
+              opacity: currentPath === '/editor' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
+            }}
+            color="inherit"
+            component={Link}
+            href="/editor"
+            aria-label={t('navigation.editorLink.descriptiveLabel')}
+          >
+            {t('navigation.editorLink.shortLabel')}
+          </Button>
 
-              <Button
-                sx={{
-                  opacity: currentPath === '/about' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
-                }}
-                color="inherit"
-                component={Link}
-                href="/about"
-                aria-label={t('navigation.aboutLink.descriptiveLabel')}
-              >
-                {t('navigation.aboutLink.shortLabel')}
-              </Button>
+          <Button
+            sx={{
+              opacity: currentPath === '/about' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
+            }}
+            color="inherit"
+            component={Link}
+            href="/about"
+            aria-label={t('navigation.aboutLink.descriptiveLabel')}
+          >
+            {t('navigation.aboutLink.shortLabel')}
+          </Button>
 
-              <Tooltip title={t('navigation.gitHubRepositoryLink.descriptiveLabel')} arrow>
-                <IconButton
-                  sx={{ marginLeft: '1rem' }}
-                  color="inherit"
-                  target="_blank"
-                  rel="noreferrer"
-                  component={NextLink}
-                  href="https://github.com/raphael-jorge/tablab-website"
-                  aria-label={t('navigation.gitHubRepositoryLink.descriptiveLabel')}
-                >
-                  <GitHubIcon />
-                </IconButton>
-              </Tooltip>
-            </Box>
+          <Tooltip title={t('navigation.gitHubRepositoryLink.descriptiveLabel')} arrow>
+            <IconButton
+              sx={{ marginLeft: '1rem' }}
+              color="inherit"
+              target="_blank"
+              rel="noreferrer"
+              component={NextLink}
+              href="https://github.com/raphael-jorge/tablab-website"
+              aria-label={t('navigation.gitHubRepositoryLink.descriptiveLabel')}
+            >
+              <GitHubIcon />
+            </IconButton>
+          </Tooltip>
+        </Box>
 
-            <Box>
-              <Tooltip title={t('options.language.descriptiveLabel')} arrow>
-                <IconButton
-                  color="inherit"
-                  aria-label={t('options.language.descriptiveLabel')}
-                  aria-controls="translation-menu-options"
-                  aria-haspopup="true"
-                  onClick={handleOpenTranslationMenuAction}
-                >
-                  <TranslateIcon />
-                </IconButton>
-              </Tooltip>
-              <Menu
-                id="translation-menu-options"
-                anchorEl={translationMenuAnchorElement}
-                anchorOrigin={{
-                  vertical: 'bottom',
-                  horizontal: 'center',
-                }}
-                keepMounted
-                transformOrigin={{
-                  vertical: 'top',
-                  horizontal: 'center',
-                }}
-                open={Boolean(translationMenuAnchorElement)}
-                onClose={handleCloseTranslationMenuAction}
-              >
-                <MenuItem
-                  selected={locale === 'en-US'}
-                  component={Link}
-                  href={currentPath}
-                  locale={'en-US'}
-                >
-                  {t('options.language.localeToLanguage.en-US')}
-                </MenuItem>
-                <MenuItem
-                  selected={locale === 'pt-BR'}
-                  component={Link}
-                  href={currentPath}
-                  locale={'pt-BR'}
-                >
-                  {t('options.language.localeToLanguage.pt-BR')}
-                </MenuItem>
-              </Menu>
-            </Box>
-          </>
-        )}
+        <Box sx={HIDDEN_ON_MOBILE}>
+          <Tooltip title={t('options.language.descriptiveLabel')} arrow>
+            <IconButton
+              color="inherit"
+              aria-label={t('options.language.descriptiveLabel')}
+              aria-controls="translation-menu-options"
+              aria-haspopup="true"
+              onClick={handleOpenTranslationMenuAction}
+            >
+              <TranslateIcon />
+            </IconButton>
+          </Tooltip>
+          <Menu
+            id="translation-menu-options"
+            anchorEl={translationMenuAnchorElement}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'center',
+            }}
+            keepMounted
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'center',
+            }}
+            open={Boolean(translationMenuAnchorElement)}
+            onClose={handleCloseTranslationMenuAction}
+          >
+            <MenuItem
+              selected={locale === 'en-US'}
+              component={Link}
+              href={currentPath}
+              locale={'en-US'}
+            >
+              {t('options.language.localeToLanguage.en-US')}
+            </MenuItem>
+            <MenuItem
+              selected={locale === 'pt-BR'}
+              component={Link}
+              href={currentPath}
+              locale={'pt-BR'}
+            >
+              {t('options.language.localeToLanguage.pt-BR')}
+            </MenuItem>
+          </Menu>
+        </Box>
       </Toolbar>
     </AppBar>
   );

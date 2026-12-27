@@ -81,7 +81,7 @@ const BaseLayout: FC<BaseLayoutProps> = ({ children, locale }) => {
 
   return (
     <>
-      <TopAppBar showMenu={!isMobile} currentPath={currentPath} locale={locale} />
+      <TopAppBar currentPath={currentPath} locale={locale} />
 
       <Box
         sx={(theme) => ({
