@@ -1,5 +1,5 @@
-import { CompiledTablature } from './compiled-tablature';
-import { TablatureInstructionCompilationError } from './tablature-instruction-compilation-error';
+import { CompiledTablature } from '@/lib/tablature-compiler/types/compiled-tablature';
+import { TablatureInstructionCompilationError } from '@/lib/tablature-compiler/types/tablature-instruction-compilation-error';
 
 export type SuccessfulTablatureCompilationResult = {
   tablatureCompiledSuccessfully: true;

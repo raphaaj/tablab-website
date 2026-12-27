@@ -1,6 +1,6 @@
 import type { SupportedLocale } from '@/i18n/locales';
 import { getTranslations } from 'next-intl/server';
-import type { ApiError, ApiErrorCause } from './api-error';
+import type { ApiError, ApiErrorCause } from '@/lib/api-error/api-error';
 
 const STATUS_BY_CODE: Record<ApiErrorCause['code'], number> = {
   VALIDATION_ERROR: 400,

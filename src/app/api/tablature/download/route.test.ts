@@ -1,7 +1,7 @@
 import enUs from '@/i18n/translations/en-US.json';
 import ptBr from '@/i18n/translations/pt-BR.json';
 import PDFDocument from 'pdfkit';
-import { POST } from './route';
+import { POST } from '@/app/api/tablature/download/route';
 
 // The real one needs the React Server environment, which only Next.js provides.
 jest.mock('next-intl/server', () => ({

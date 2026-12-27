@@ -1,9 +1,9 @@
-import { compileInstructionExamples } from './compile-instruction-examples';
+import { compileInstructionExamples } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import {
   InstructionExample,
   InstructionExamplesSetup,
   InstructionExampleTypeEnum,
-} from './instruction-examples-setup';
+} from '@/lib/instruction-examples-setup/instruction-examples-setup';
 
 function createSetup(instructions: string[]): InstructionExamplesSetup<InstructionExample> {
   return {

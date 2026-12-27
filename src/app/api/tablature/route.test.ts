@@ -1,7 +1,7 @@
 import enUs from '@/i18n/translations/en-US.json';
 import ptBr from '@/i18n/translations/pt-BR.json';
 import { compileTablature } from '@/lib/tablature-compiler/tablature-compiler';
-import { POST } from './route';
+import { POST } from '@/app/api/tablature/route';
 
 jest.mock('@/lib/tablature-compiler/tablature-compiler');
 

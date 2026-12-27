@@ -1,4 +1,4 @@
-import { pickRandomIndexes } from './riffs-choice';
+import { pickRandomIndexes } from '@/lib/riffs/riffs-choice';
 
 describe(pickRandomIndexes.name, () => {
   it('should pick different indexes, reaching all of them over many picks', () => {

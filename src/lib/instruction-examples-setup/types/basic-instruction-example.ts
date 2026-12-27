@@ -1,4 +1,4 @@
-import { InstructionExampleTypeEnum } from './instruction-example-type-enum';
+import { InstructionExampleTypeEnum } from '@/lib/instruction-examples-setup/types/instruction-example-type-enum';
 
 export type BasicInstructionExample = {
   type: InstructionExampleTypeEnum.BasicInstruction;
