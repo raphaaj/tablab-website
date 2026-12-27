@@ -1,3 +1,4 @@
+import { ABOUT_SECTION_IDS } from '@/components/about/about-sections';
 import { CompiledInstructionExample } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import InstructionExamplesTable from '@/components/about/instruction-examples-table';
 import InstructionSyntaxList from '@/components/about/instruction-syntax-list';
@@ -7,8 +8,6 @@ import { InstructionExample } from '@/lib/instruction-examples-setup/instruction
 import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
 import { FC } from 'react';
-
-const SPACING_SECTION_ID = 'advanced-instruction-spacing';
 
 export interface SpacingSectionProps {
   compiledInstructionExamples: CompiledInstructionExample<InstructionExample>[];
@@ -25,7 +24,7 @@ const SpacingSection: FC<SpacingSectionProps> = ({ compiledInstructionExamples }
 
   return (
     <section>
-      <SectionHeading id={SPACING_SECTION_ID} level={1}>
+      <SectionHeading id={ABOUT_SECTION_IDS.spacing} level={1}>
         {t('sections.advancedInstructions.childSections.spacing.name')}
       </SectionHeading>
 

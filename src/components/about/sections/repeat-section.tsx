@@ -1,3 +1,4 @@
+import { ABOUT_SECTION_IDS } from '@/components/about/about-sections';
 import { CompiledInstructionExample } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import InstructionExamplesTable from '@/components/about/instruction-examples-table';
 import InstructionSyntaxList from '@/components/about/instruction-syntax-list';
@@ -7,8 +8,6 @@ import { InstructionExample } from '@/lib/instruction-examples-setup/instruction
 import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
 import { FC } from 'react';
-
-const SECTION_ID = 'advanced-instruction-repeat';
 
 export interface RepeatSectionProps {
   compiledInstructionExamples: CompiledInstructionExample<InstructionExample>[];
@@ -24,7 +23,7 @@ const RepeatSection: FC<RepeatSectionProps> = ({ compiledInstructionExamples }) 
 
   return (
     <section>
-      <SectionHeading id={SECTION_ID} level={1}>
+      <SectionHeading id={ABOUT_SECTION_IDS.repeat} level={1}>
         {t('sections.advancedInstructions.childSections.repeat.name')}
       </SectionHeading>
 

@@ -1,16 +1,15 @@
+import { ABOUT_SECTION_IDS } from '@/components/about/about-sections';
 import SectionHeading from '@/components/common/section-heading';
 import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
 import { FC } from 'react';
-
-const INTRODUCTION_SECTION_ID = 'introduction';
 
 const IntroductionSection: FC = () => {
   const t = useTranslations('about');
 
   return (
     <section>
-      <SectionHeading id={INTRODUCTION_SECTION_ID} level={0}>
+      <SectionHeading id={ABOUT_SECTION_IDS.introduction} level={0}>
         {t('sections.introduction.name')}
       </SectionHeading>
 

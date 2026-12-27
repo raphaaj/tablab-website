@@ -1,3 +1,4 @@
+import { ABOUT_SECTION_IDS } from '@/components/about/about-sections';
 import { CompiledInstructionExample } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import InstructionExamplesTable from '@/components/about/instruction-examples-table';
 import InstructionSyntaxList from '@/components/about/instruction-syntax-list';
@@ -8,8 +9,6 @@ import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
 import { FC } from 'react';
-
-const MERGE_SECTION_ID = 'advanced-instruction-merge';
 
 export interface MergeSectionProps {
   compiledInstructionExamples: CompiledInstructionExample<InstructionExample>[];
@@ -25,7 +24,7 @@ const MergeSection: FC<MergeSectionProps> = ({ compiledInstructionExamples }) =>
 
   return (
     <section>
-      <SectionHeading id={MERGE_SECTION_ID} level={1}>
+      <SectionHeading id={ABOUT_SECTION_IDS.merge} level={1}>
         {t('sections.advancedInstructions.childSections.merge.name')}
       </SectionHeading>
 

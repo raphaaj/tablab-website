@@ -1,3 +1,4 @@
+import { ABOUT_SECTION_IDS } from '@/components/about/about-sections';
 import { CompiledInstructionExample } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import InstructionExamplesTable from '@/components/about/instruction-examples-table';
 import TablatureTechniqueName from '@/components/about/tablature-technique-name';
@@ -8,8 +9,6 @@ import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
 import { FC } from 'react';
-
-const TECHNIQUES_SECTION_ID = 'basic-instruction-with-technique';
 
 export interface TechniquesSectionProps {
   compiledInstructionExamples: CompiledInstructionExample<BasicInstructionWithTechniqueExample>[];
@@ -35,7 +34,7 @@ const TechniquesSection: FC<TechniquesSectionProps> = ({ compiledInstructionExam
 
   return (
     <section>
-      <SectionHeading id={TECHNIQUES_SECTION_ID} level={1}>
+      <SectionHeading id={ABOUT_SECTION_IDS.techniques} level={1}>
         {t('sections.basicInstruction.childSections.techniques.name')}
       </SectionHeading>
 

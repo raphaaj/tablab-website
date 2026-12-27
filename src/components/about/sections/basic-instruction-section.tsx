@@ -1,3 +1,4 @@
+import { ABOUT_SECTION_IDS } from '@/components/about/about-sections';
 import { CompiledInstructionExample } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import InstructionExamplesTable from '@/components/about/instruction-examples-table';
 import InstructionSyntaxPresentation from '@/components/common/instruction-syntax-presentation';
@@ -6,8 +7,6 @@ import { BasicInstructionExample } from '@/lib/instruction-examples-setup/instru
 import Typography from '@mui/material/Typography';
 import { useTranslations } from 'next-intl';
 import { FC } from 'react';
-
-const BASIC_INSTRUCTION_SECTION_ID = 'basic-instruction';
 
 export interface BasicInstructionSectionProps {
   compiledInstructionExamples: CompiledInstructionExample<BasicInstructionExample>[];
@@ -30,7 +29,7 @@ const BasicInstructionSection: FC<BasicInstructionSectionProps> = ({
 
   return (
     <section>
-      <SectionHeading id={BASIC_INSTRUCTION_SECTION_ID} level={0}>
+      <SectionHeading id={ABOUT_SECTION_IDS.basicInstruction} level={0}>
         {t('sections.basicInstruction.name')}
       </SectionHeading>
 
