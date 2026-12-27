@@ -67,7 +67,8 @@ The suite in `e2e/` runs in desktop and mobile Chromium, against a production bu
 | --- | --- |
 | `E2E_FEATURES` | Comma-separated features to run, such as `navigation,home`. Default: all. |
 | `E2E_BASE_URL` | Tests an app that is already running, such as a deployed preview, instead of building this one. |
-| `E2E_PORT` | Port for the local server. Default: 3100. |
+| `E2E_PORT` | Port for the local server, or for the proxy to a protected preview. Default: 3100. |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | Opens the preview in `E2E_BASE_URL`, when Vercel protects it with a sign-in. |
 
 ```bash
 E2E_FEATURES=navigation pnpm test:e2e
@@ -76,6 +77,17 @@ E2E_BASE_URL=https://preview.example.com pnpm test:e2e
 
 Select features with `E2E_FEATURES`, not with a path argument: Playwright matches those against the full path, so `home` would match everything under `/home`. To avoid rebuilding while writing tests, keep `pnpm start -p 3200` running and point `E2E_BASE_URL` at it.
 
+### Testing a Vercel preview
+
+Previews ask for a sign-in, which the tests skip with the secret from the Vercel project, in Settings > Deployment Protection > Protection Bypass for Automation. `read -s` keeps it out of the shell history:
+
+```bash
+read -rs VERCEL_AUTOMATION_BYPASS_SECRET && export VERCEL_AUTOMATION_BYPASS_SECRET
+E2E_BASE_URL=https://<preview>.vercel.app pnpm test:e2e
+```
+
+Playwright writes the headers it sends to its reports, and those of CI are public, like the repository. So the secret is added by a local proxy, `e2e/support/preview-proxy.mts`, and must never be in `extraHTTPHeaders` or in a test.
+
 ### Adding tests
 
 - **Features** are the folders in `e2e/features/`. Creating `e2e/features/<feature>/<name>.spec.ts` is enough to add one; there is no list to update. Helpers and expected wording used by one feature stay in its folder. Features named `api-*` run once instead of on both screen sizes.
@@ -83,6 +95,8 @@ Select features with `E2E_FEATURES`, not with a path argument: Playwright matche
 - Every test saves a screenshot for visual review. Screenshots are never compared, so they can't fail a run.
 
 CI runs lint, the formatting check, type checking, unit tests and this suite on every pull request. The results, with the screenshots, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
+
+A separate job runs the suite against the Vercel preview of the pull request's latest commit. It uses the `VERCEL_AUTOMATION_BYPASS_SECRET` repository secret, so it's skipped for pull requests from forks. Its results are kept only when it fails, as the `e2e-preview-results` artifact.
 
 ## Deployment
 
