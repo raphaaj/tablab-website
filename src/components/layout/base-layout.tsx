@@ -5,8 +5,10 @@ import { useSnackbarContext } from '@/contexts/snackbar/snackbar-context';
 import {
   CloseSnackbarAction,
   DiscardCurrentSnackbarAction,
+  EnqueueSnackbarAction,
   ProcessNextSnackbarAction,
 } from '@/contexts/snackbar/snackbar-reducer';
+import { useTablatureDownloadFailure } from '@/hooks/use-tablature-download';
 import { usePathname } from '@/i18n/navigation';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
@@ -16,6 +18,7 @@ import Slide, { SlideProps } from '@mui/material/Slide';
 import Snackbar, { SnackbarCloseReason } from '@mui/material/Snackbar';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { FC, ReactNode, SyntheticEvent, useCallback, useEffect } from 'react';
 
@@ -38,6 +41,18 @@ const BaseLayout: FC<BaseLayoutProps> = ({ children, locale }) => {
   const currentPath = usePathname();
 
   const { snackbarState, dispatchSnackbarAction } = useSnackbarContext();
+
+  const tDownload = useTranslations('editor.download');
+  const notifyDownloadFailure = useCallback(() => {
+    dispatchSnackbarAction(
+      new EnqueueSnackbarAction({
+        severity: 'error',
+        title: tDownload('error.title'),
+        message: tDownload('error.message'),
+      })
+    );
+  }, [dispatchSnackbarAction, tDownload]);
+  useTablatureDownloadFailure(notifyDownloadFailure);
 
   useEffect(() => {
     if (snackbarState.snackbarQueueItems.length && !snackbarState.currentSnackbar) {

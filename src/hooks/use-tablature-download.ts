@@ -13,14 +13,17 @@ let handleFailure = () => {};
 const listeners = new Set<() => void>();
 
 /**
- * Downloads one tablature at a time as a PDF. A failure is reported to the `onFailure` of the
- * latest page, so that it is explained in the language in use by then.
+ * Reports failed downloads. It belongs in the layout, which is there on every page, so that a
+ * failure is explained wherever the user is by then, in the language in use.
  */
-export function useTablatureDownload(locale: string, onFailure: () => void) {
+export function useTablatureDownloadFailure(onFailure: () => void): void {
   useEffect(() => {
     handleFailure = onFailure;
   }, [onFailure]);
+}
 
+/** Downloads one tablature at a time as a PDF. */
+export function useTablatureDownload(locale: string) {
   const download = useCallback(
     async (request: TablatureRequest) => {
       if (isDownloading) return;
