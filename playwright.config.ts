@@ -14,6 +14,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: BASE_URL,
+    // Vercel adds a toolbar to its previews, which covers buttons on small screens.
+    extraHTTPHeaders: IS_REMOTE_TARGET ? { 'x-vercel-skip-toolbar': '1' } : undefined,
     screenshot: { mode: 'on', fullPage: true },
     video: 'on',
     trace: 'retain-on-failure',
