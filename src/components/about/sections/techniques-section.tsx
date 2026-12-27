@@ -1,4 +1,4 @@
-import { CompiledInstructionExample } from '@/components/about/compile-instruction-examples';
+import { CompiledInstructionExample } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import InstructionExamplesTable from '@/components/about/instruction-examples-table';
 import TablatureTechniqueName from '@/components/about/tablature-technique-name';
 import InstructionSyntaxPresentation from '@/components/common/instruction-syntax-presentation';

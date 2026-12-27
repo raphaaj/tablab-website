@@ -1,4 +1,4 @@
-import { CompiledInstructionExample } from '@/components/about/compile-instruction-examples';
+import { CompiledInstructionExample } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import InstructionExamplesTable from '@/components/about/instruction-examples-table';
 import InstructionSyntaxList from '@/components/about/instruction-syntax-list';
 import ChipCode from '@/components/common/chip-code';

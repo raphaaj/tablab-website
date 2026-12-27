@@ -1,6 +1,6 @@
 import { ABOUT_SECTIONS } from '@/components/about/about-sections';
 import AboutTableOfContents from '@/components/about/about-table-of-contents';
-import { compileInstructionExamples } from '@/components/about/compile-instruction-examples';
+import { compileInstructionExamples } from '@/lib/instruction-examples-setup/compile-instruction-examples';
 import AdvancedInstructionsSection from '@/components/about/sections/advanced-instructions-section';
 import BasicInstructionSection from '@/components/about/sections/basic-instruction-section';
 import BreakSection from '@/components/about/sections/break-section';
