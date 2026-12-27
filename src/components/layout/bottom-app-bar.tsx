@@ -1,5 +1,12 @@
 'use client';
 
+import {
+  getPageLinkOpacity,
+  GITHUB_REPOSITORY_URL,
+  LANGUAGE_OPTIONS,
+  PageLink,
+  PAGE_LINKS,
+} from '@/components/layout/navigation-options';
 import { Link } from '@/i18n/navigation';
 import CreateIcon from '@mui/icons-material/Create';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
@@ -23,7 +30,7 @@ import Tooltip from '@mui/material/Tooltip';
 import useScrollTrigger from '@mui/material/useScrollTrigger';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
-import { FC, ReactElement, useState } from 'react';
+import { FC, ReactElement, ReactNode, useState } from 'react';
 
 export interface HideBottomAppBarOnScrollProps {
   children: ReactElement;
@@ -44,9 +51,11 @@ export interface BottomAppBarProps {
   currentPath: string;
 }
 
-export const HIGHLIGHT_OPACITY = 1;
-
-export const LOWLIGHT_OPACITY = 0.6;
+const PAGE_ICONS: Record<PageLink['name'], ReactNode> = {
+  homeLink: <HomeIcon />,
+  editorLink: <CreateIcon />,
+  aboutLink: <InfoIcon />,
+};
 
 const BottomAppBar: FC<BottomAppBarProps> = ({ currentPath, locale }) => {
   const t = useTranslations('layout');
@@ -70,47 +79,19 @@ const BottomAppBar: FC<BottomAppBarProps> = ({ currentPath, locale }) => {
     <HideBottomAppBarOnScroll>
       <AppBar position="fixed" color="primary" sx={{ top: 'auto', bottom: 0 }}>
         <Toolbar sx={{ justifyContent: 'space-around' }}>
-          <Tooltip title={t('navigation.homeLink.shortLabel')} arrow>
-            <IconButton
-              sx={{
-                opacity: currentPath === '/' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
-              }}
-              color="inherit"
-              component={Link}
-              href="/"
-              aria-label={t('navigation.homeLink.descriptiveLabel')}
-            >
-              <HomeIcon />
-            </IconButton>
-          </Tooltip>
-
-          <Tooltip title={t('navigation.editorLink.shortLabel')} arrow>
-            <IconButton
-              sx={{
-                opacity: currentPath === '/editor' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
-              }}
-              color="inherit"
-              component={Link}
-              href="/editor"
-              aria-label={t('navigation.editorLink.descriptiveLabel')}
-            >
-              <CreateIcon />
-            </IconButton>
-          </Tooltip>
-
-          <Tooltip title={t('navigation.aboutLink.shortLabel')} arrow>
-            <IconButton
-              sx={{
-                opacity: currentPath === '/about' ? HIGHLIGHT_OPACITY : LOWLIGHT_OPACITY,
-              }}
-              color="inherit"
-              component={Link}
-              href="/about"
-              aria-label={t('navigation.aboutLink.descriptiveLabel')}
-            >
-              <InfoIcon />
-            </IconButton>
-          </Tooltip>
+          {PAGE_LINKS.map(({ href, name }) => (
+            <Tooltip key={href} title={t(`navigation.${name}.shortLabel`)} arrow>
+              <IconButton
+                sx={{ opacity: getPageLinkOpacity(href, currentPath) }}
+                color="inherit"
+                component={Link}
+                href={href}
+                aria-label={t(`navigation.${name}.descriptiveLabel`)}
+              >
+                {PAGE_ICONS[name]}
+              </IconButton>
+            </Tooltip>
+          ))}
 
           <Tooltip title={t('options.shortLabel')} arrow>
             <IconButton
@@ -140,28 +121,26 @@ const BottomAppBar: FC<BottomAppBarProps> = ({ currentPath, locale }) => {
 
               <Collapse in={isDrawerTranslationMenuOpen} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding>
-                  <ListItemButton
-                    selected={locale === 'en-US'}
-                    component={Link}
-                    href={currentPath}
-                    locale="en-US"
-                  >
-                    <ListItemText inset primary={t('options.language.localeToLanguage.en-US')} />
-                  </ListItemButton>
-                  <ListItemButton
-                    selected={locale === 'pt-BR'}
-                    component={Link}
-                    href={currentPath}
-                    locale="pt-BR"
-                  >
-                    <ListItemText inset primary={t('options.language.localeToLanguage.pt-BR')} />
-                  </ListItemButton>
+                  {LANGUAGE_OPTIONS.map((language) => (
+                    <ListItemButton
+                      key={language}
+                      selected={language === locale}
+                      component={Link}
+                      href={currentPath}
+                      locale={language}
+                    >
+                      <ListItemText
+                        inset
+                        primary={t(`options.language.localeToLanguage.${language}`)}
+                      />
+                    </ListItemButton>
+                  ))}
                 </List>
               </Collapse>
 
               <ListItemButton
                 component={NextLink}
-                href="https://github.com/raphael-jorge/tablab-website"
+                href={GITHUB_REPOSITORY_URL}
                 target="_blank"
                 rel="noreferrer"
                 aria-label={t('navigation.gitHubRepositoryLink.descriptiveLabel')}
