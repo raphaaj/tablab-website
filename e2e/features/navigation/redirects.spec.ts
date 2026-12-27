@@ -25,6 +25,9 @@ test.describe('a URL without a language prefix', { tag: NEW_ONLY }, () => {
     ['en-GB', 'en-US'],
     ['pt-PT', 'pt-BR'],
     ['fr-FR', 'pt-BR'],
+    // Unsupported languages that language matching data considers close to English.
+    ['af-ZA', 'pt-BR'],
+    ['bn-BD', 'pt-BR'],
   ] as const) {
     test.describe(`in a browser in ${browserLanguage}`, () => {
       test.use({ locale: browserLanguage });
@@ -41,6 +44,7 @@ test.describe('a URL without a language prefix', { tag: NEW_ONLY }, () => {
     ['en-US', 'en-US', 'pt-BR'],
     ['pt-BR', 'pt-BR', 'en-US'],
     ['fr-FR', 'pt-BR', 'en-US'],
+    ['bn-BD', 'pt-BR', 'en-US'],
   ] as const) {
     test.describe(`after choosing ${chosen} in a browser in ${browserLanguage}`, () => {
       test.use({ locale: browserLanguage });
