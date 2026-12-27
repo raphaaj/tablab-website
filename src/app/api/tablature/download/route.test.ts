@@ -1,4 +1,3 @@
-/** @jest-environment node */
 import enUs from '@/i18n/translations/en-US.json';
 import ptBr from '@/i18n/translations/pt-BR.json';
 import PDFDocument from 'pdfkit';
