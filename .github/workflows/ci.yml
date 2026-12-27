@@ -36,7 +36,7 @@ jobs:
     env:
       # Comma-separated features to test. Empty means all of them.
       # Only the features already ported to the new app. Each ticket that ports one adds it here.
-      E2E_FEATURES: navigation
+      E2E_FEATURES: navigation,home
     steps:
       - uses: actions/checkout@v7
       # Installs the version pinned in package.json.
