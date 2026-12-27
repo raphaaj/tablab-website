@@ -11,7 +11,6 @@ Tablab is a tablature editor on Next.js 16 (App Router), Material UI 9 and next-
 - `pnpm test <path>` runs one unit test file. Go through `pnpm test`, because it sets a Node flag that plain `jest` lacks.
 - `pnpm typecheck` generates the route types that `tsc` needs.
 - `E2E_FEATURES=editor pnpm test:e2e` runs one end-to-end feature. It builds the app first; read "End-to-end tests" in `README.md` before adding tests or avoiding the rebuild.
-- `pnpm prettier:check` isn't part of CI, so run it before committing.
 
 ## Architecture
 
