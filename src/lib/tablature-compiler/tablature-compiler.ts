@@ -51,10 +51,7 @@ export async function compileTablature(
   if (failedWriteResults.length === 0) {
     return {
       tablatureCompiledSuccessfully: true,
-      compiledTablature: {
-        tablature: tablature.format(options.rowsLength),
-        tablatureCompilationOptions: options,
-      },
+      compiledTablature: { tablature: tablature.format(options.rowsLength) },
     };
   }
 

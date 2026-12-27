@@ -23,9 +23,6 @@ describe(compileTablature.name, () => {
     expect(
       (result as SuccessfulTablatureCompilationResult).compiledTablature.tablature
     ).toBeDefined();
-    expect(
-      (result as SuccessfulTablatureCompilationResult).compiledTablature.tablatureCompilationOptions
-    ).toBe(options);
   });
 
   it('should describe each instruction that failed, with its failed child instructions', async () => {
@@ -114,15 +111,7 @@ describe(isSuccessfulTablatureCompilationResult.name, () => {
   it('should return true if the given tablature compilation result is a successful one', () => {
     const result: SuccessfulTablatureCompilationResult = {
       tablatureCompiledSuccessfully: true,
-      compiledTablature: {
-        tablature: [],
-        tablatureCompilationOptions: {
-          initialSpacing: 1,
-          numberOfStrings: 6,
-          rowsLength: 15,
-          locale: null,
-        },
-      },
+      compiledTablature: { tablature: [] },
     };
 
     expect(isSuccessfulTablatureCompilationResult(result)).toBe(true);
