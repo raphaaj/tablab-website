@@ -1,4 +1,4 @@
-import { compileRiffs, RIFFS_INSTRUCTIONS } from './riffs';
+import { compileRiffs, RIFFS_INSTRUCTIONS } from '@/lib/riffs/riffs';
 
 describe(compileRiffs.name, () => {
   it('should compile each riff to a single block', async () => {

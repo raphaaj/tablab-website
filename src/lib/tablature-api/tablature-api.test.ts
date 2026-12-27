@@ -1,4 +1,7 @@
-import { requestTablatureCompilation, requestTablaturePdf } from './tablature-api';
+import {
+  requestTablatureCompilation,
+  requestTablaturePdf,
+} from '@/lib/tablature-api/tablature-api';
 
 const TABLATURE_REQUEST = { initialSpacing: 1, instructions: '1-0', numberOfStrings: 6 };
 const COMPILE_REQUEST = { ...TABLATURE_REQUEST, rowsLength: 30 };

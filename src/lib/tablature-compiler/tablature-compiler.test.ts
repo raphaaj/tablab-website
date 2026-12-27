@@ -5,7 +5,7 @@ import {
   isSuccessfulTablatureCompilationResult,
   SuccessfulTablatureCompilationResult,
   TablatureCompilationOptions,
-} from './tablature-compiler';
+} from '@/lib/tablature-compiler/tablature-compiler';
 
 describe(compileTablature.name, () => {
   it('should return a successful compiled tablature on success', async () => {

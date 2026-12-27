@@ -1,4 +1,4 @@
-import { selectRequestLanguage } from './request-language';
+import { selectRequestLanguage } from '@/lib/request-language/request-language';
 
 describe(selectRequestLanguage.name, () => {
   it.each([

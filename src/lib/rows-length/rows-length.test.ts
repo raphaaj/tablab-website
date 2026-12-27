@@ -1,4 +1,4 @@
-import { getRowsLengthToFit } from './rows-length';
+import { getRowsLengthToFit } from '@/lib/rows-length/rows-length';
 
 describe(getRowsLengthToFit.name, () => {
   it.each([

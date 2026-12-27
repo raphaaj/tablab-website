@@ -1,4 +1,7 @@
-import { compileTablatureRequestSchema, parseTablatureRequest } from './tablature-request';
+import {
+  compileTablatureRequestSchema,
+  parseTablatureRequest,
+} from '@/lib/tablature-request/tablature-request';
 
 const VALID_REQUEST = {
   initialSpacing: 1,

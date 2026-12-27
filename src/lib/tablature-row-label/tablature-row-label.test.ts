@@ -1,4 +1,7 @@
-import { addLabelToTablatureBlockRows, getTablatureRowLabelLength } from './tablature-row-label';
+import {
+  addLabelToTablatureBlockRows,
+  getTablatureRowLabelLength,
+} from '@/lib/tablature-row-label/tablature-row-label';
 
 describe(getTablatureRowLabelLength.name, () => {
   it.each([

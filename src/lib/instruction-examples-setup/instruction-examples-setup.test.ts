@@ -7,7 +7,7 @@ import {
   getRepeatInstructionExamplesSetup,
   getSpacingInstructionExamplesSetup,
   InstructionExampleTypeEnum,
-} from './instruction-examples-setup';
+} from '@/lib/instruction-examples-setup/instruction-examples-setup';
 
 describe(getBasicInstructionExamplesSetup.name, () => {
   it('returns the basic instruction examples setup', () => {

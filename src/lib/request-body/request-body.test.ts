@@ -1,4 +1,4 @@
-import { readRequestBody } from './request-body';
+import { readRequestBody } from '@/lib/request-body/request-body';
 
 const MAX_SIZE = 10;
 
