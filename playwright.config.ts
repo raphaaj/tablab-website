@@ -4,7 +4,8 @@ import { BASE_URL, IS_REMOTE_TARGET, LOCAL_PORT } from './e2e/support/target';
 
 export default defineConfig({
   testDir: './e2e/features',
-  testMatch: selectedFeatures().map((feature) => `${feature}/**/*.spec.ts`),
+  // Matched against the full path: a bare `home/**` would match every checkout under `/home`.
+  testMatch: selectedFeatures().map((feature) => `**/e2e/features/${feature}/**/*.spec.ts`),
   outputDir: './test-results',
   fullyParallel: true,
   workers: 2,
