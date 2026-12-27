@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # Installs the version pinned in package.json.
+      # Installs the version that devEngines in package.json asks for.
       - uses: pnpm/action-setup@v6
         with:
           cache: true
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      # Installs the version pinned in package.json.
+      # Installs the version that devEngines in package.json asks for.
       - uses: pnpm/action-setup@v6
         with:
           cache: true

@@ -6,7 +6,7 @@ Built with [Next.js](https://nextjs.org/) (App Router), [Material UI](https://mu
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org/) 26 and [pnpm](https://pnpm.io/installation), whose version is pinned in `package.json`.
+You need [Node.js](https://nodejs.org/) 26 and [pnpm](https://pnpm.io/installation) 12.
 
 ```bash
 pnpm install
