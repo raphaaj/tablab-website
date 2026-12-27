@@ -14,7 +14,13 @@ export type TablatureCompilation =
   | { status: 'compiling'; request: CompileTablatureRequest }
   /** The tablature comes with the values it was compiled from, whatever is in the form since. */
   | { status: 'compiled'; tablature: CompileTablatureResponse }
-  | { status: 'invalid'; compilationErrors: TablatureInstructionCompilationError[] }
+  /** The errors come with their language and with the request, to get them in another language. */
+  | {
+      status: 'invalid';
+      compilationErrors: TablatureInstructionCompilationError[];
+      locale: string;
+      request: CompileTablatureRequest;
+    }
   | { status: 'failed' };
 
 /** Compiles one tablature at a time: only the latest request can change the result. */
@@ -25,14 +31,17 @@ export function useTablatureCompilation(locale: string) {
   );
 
   useEffect(() => {
-    if (compilation.status !== 'compiling') return;
+    const isCompiling = compilation.status === 'compiling';
+    const isInAnotherLanguage = compilation.status === 'invalid' && compilation.locale !== locale;
+    if (!isCompiling && !isInAnotherLanguage) return;
 
+    const { request } = compilation;
     const abortController = new AbortController();
     const finish = (result: TablatureCompilation) => {
       if (!abortController.signal.aborted) setCompilation(result);
     };
 
-    requestTablatureCompilation(compilation.request, {
+    requestTablatureCompilation(request, {
       locale,
       signal: abortController.signal,
     }).then(
@@ -40,9 +49,17 @@ export function useTablatureCompilation(locale: string) {
         finish(
           response.success
             ? { status: 'compiled', tablature: response.tablature }
-            : { status: 'invalid', compilationErrors: response.compilationErrors }
+            : {
+                status: 'invalid',
+                compilationErrors: response.compilationErrors,
+                locale,
+                request,
+              }
         ),
-      () => finish({ status: 'failed' })
+      () => {
+        // Errors in another language are better than none.
+        if (isCompiling) finish({ status: 'failed' });
+      }
     );
 
     // Runs when there is a newer request, or when the user leaves the page.
