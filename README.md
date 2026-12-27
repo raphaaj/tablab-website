@@ -49,8 +49,8 @@ Select features with `E2E_FEATURES`, not with a path argument: Playwright matche
 
 ### Adding tests
 
-- **Features** are the folders in `e2e/features/`. Creating `e2e/features/<feature>/<name>.spec.ts` is enough to add one; there is no list to update. Helpers and expected wording used by one feature stay in its folder. Tests in `api` run once instead of on both screen sizes.
-- **Shared helpers** are in `e2e/support/`. Import `test` and `expect` from `e2e/support/test`, not from `@playwright/test`. `e2e/support/pages` has the languages, `pagePath` to open a page by its prefixed URL, and `expectPageUrl` to check where a link led.
+- **Features** are the folders in `e2e/features/`. Creating `e2e/features/<feature>/<name>.spec.ts` is enough to add one; there is no list to update. Helpers and expected wording used by one feature stay in its folder. Features named `api-*` run once instead of on both screen sizes.
+- **Shared helpers** are in `e2e/support/`. Import `test` and `expect` from `e2e/support/test`, not from `@playwright/test`. `e2e/support/pages` has the languages, `pagePath` to open a page by its prefixed URL, and `expectPageUrl` to check where a link led. `e2e/support/api` has the error tests that both API endpoints share.
 - **Tests apply to both versions** unless marked with `NEW_ONLY`, on a test or a `describe`. Those are skipped on the old app:
 
   ```ts
