@@ -57,3 +57,54 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+  e2e-preview:
+    name: End-to-end tests (Vercel preview)
+    # Pull requests from forks don't receive the secret that opens the preview.
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      deployments: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The commit that Vercel deploys, instead of its merge with the base branch.
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Wait for the preview
+        id: preview
+        run: .github/scripts/find-preview.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+      # Installs the version that devEngines in package.json asks for.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test the preview
+        run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::error::The repository secret VERCEL_AUTOMATION_BYPASS_SECRET is missing."
+            exit 1
+          fi
+          pnpm test:e2e
+        env:
+          E2E_BASE_URL: ${{ steps.preview.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      - name: Upload report and screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-preview-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
