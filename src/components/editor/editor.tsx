@@ -6,7 +6,7 @@ import EditorForm, {
   DEFAULT_EDITOR_FORM_VALUES,
   EditorFormValues,
 } from '@/components/editor/editor-form';
-import { getRowsLengthToFit } from '@/components/editor/rows-length';
+import { getRowsLengthToFit } from '@/lib/rows-length/rows-length';
 import Tablature from '@/components/tablature/tablature';
 import TablatureSkeleton from '@/components/tablature/tablature-skeleton';
 import { useStateAcrossLanguages } from '@/hooks/use-state-across-languages';

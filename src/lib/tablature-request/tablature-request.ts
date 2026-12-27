@@ -1,4 +1,5 @@
 import type { ApiErrorCause, FieldError } from '@/lib/api-error/api-error';
+import { MAX_ROWS_LENGTH } from '@/lib/rows-length/rows-length';
 import { z } from 'zod';
 
 /** The fields that every tablature endpoint accepts. Extend it with the ones of a single endpoint. */
@@ -13,7 +14,7 @@ export const tablatureRequestSchema = z.strictObject({
 export type TablatureRequest = z.infer<typeof tablatureRequestSchema>;
 
 export const compileTablatureRequestSchema = tablatureRequestSchema.extend({
-  rowsLength: z.int().min(15).max(500),
+  rowsLength: z.int().min(15).max(MAX_ROWS_LENGTH),
 });
 
 export type CompileTablatureRequest = z.infer<typeof compileTablatureRequestSchema>;

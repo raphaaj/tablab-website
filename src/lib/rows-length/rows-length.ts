@@ -2,6 +2,9 @@ import { getTablatureRowLabelLength } from '@/lib/tablature-row-label/tablature-
 
 const MIN_ROWS_LENGTH = 20;
 
+/** The longest rows that the API accepts. */
+export const MAX_ROWS_LENGTH = 500;
+
 const NUMBER_OF_STRINGS_WITH_SHORTEST_LABEL = 1;
 
 /** The length of the rows, without their labels, that makes a block fit in a width in pixels. */
@@ -12,5 +15,5 @@ export function getRowsLengthToFit(availableWidth: number, numberOfStrings: numb
     getTablatureRowLabelLength(numberOfStrings) -
     getTablatureRowLabelLength(NUMBER_OF_STRINGS_WITH_SHORTEST_LABEL);
 
-  return Math.max(rowsLength - extraLabelLength, MIN_ROWS_LENGTH);
+  return Math.min(Math.max(rowsLength - extraLabelLength, MIN_ROWS_LENGTH), MAX_ROWS_LENGTH);
 }
