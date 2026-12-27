@@ -1,7 +1,8 @@
 import { Locator } from '@playwright/test';
-import { LOCALES, Locale, expectPageUrl } from '../../support/pages';
-import { expect, test } from '../../support/test';
-import { EditorPage } from './editor-page';
+import { LOCALES, Locale, expectPageUrl } from '@e2e/support/pages';
+import { NEW_ONLY, expect, test } from '@e2e/support/test';
+import { navigationBar, navigationLink, switchLanguage } from '@e2e/support/layout';
+import { EditorPage } from '@e2e/support/editor-page';
 
 const COMPILE_ENDPOINT = '**/api/tablature';
 
@@ -28,7 +29,7 @@ const MESSAGES = {
     invalidRepeat: 'Failed to write the given target instructions to the tab',
     unknownInstruction: 'No method instruction identified for alias "unknown"',
     failure: 'Failed to create tablature',
-    tryAgain: 'Please, try again in a few seconds.',
+    tryAgain: 'Please try again in a few seconds.',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -295,4 +296,155 @@ test('writes longer rows on wider screens', async ({ page }) => {
   const [narrow, medium, wide] = rowLengths;
   expect(medium).toBeGreaterThan(narrow);
   expect(wide).toBeGreaterThan(medium);
+});
+
+test('keeps the form and the tablature when switching language', async ({ page, isMobile }) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+  await editor.showOptions();
+  await editor.title.fill('Song of the Test');
+  await editor.select(editor.numberOfStrings, 7);
+  await editor.compile('1-0 7-3');
+  await editor.rowsOfBlock(1);
+
+  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+
+  const translated = new EditorPage(page, 'en-US');
+  await expect(translated.instructions).toHaveValue('1-0 7-3');
+  await expect(translated.title).toHaveValue('Song of the Test');
+  await expect(translated.numberOfStrings).toHaveText('7');
+  expect(await translated.rowsOfBlock(1)).toHaveLength(9);
+
+  // Going to another page is what discards them.
+  const bar = navigationBar(page, 'en-US', isMobile);
+  await navigationLink(bar, 'home', 'en-US').click();
+  await expectPageUrl(page, 'home', 'en-US');
+  await navigationLink(bar, 'editor', 'en-US').click();
+  await expect(translated.instructions).toHaveValue('');
+  await expect(translated.blocks).toHaveCount(0);
+});
+
+test('finishes compiling after switching language', async ({ page, isMobile }) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+
+  let respond = () => {};
+  const held = new Promise<void>((resolve) => (respond = resolve));
+  await page.route(COMPILE_ENDPOINT, async (route) => {
+    await held;
+    // The page may have given up on the request and sent another one.
+    await route.continue().catch(() => {});
+  });
+  await editor.compile('1-0');
+  await expect(editor.main.getByRole('progressbar')).toBeVisible();
+
+  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+  respond();
+
+  const translated = new EditorPage(page, 'en-US');
+  expect((await translated.rowsOfBlock(1))[1]).toMatch(/^1\) ---0-+$/);
+  await expect(translated.compileButton).toBeVisible();
+});
+
+// The old version keeps the reasons in the language they were requested in.
+test(
+  'explains invalid instructions in the language switched to',
+  { tag: NEW_ONLY },
+  async ({ page, isMobile }) => {
+    const editor = new EditorPage(page, 'pt-BR');
+    await editor.open();
+    await editor.compile('9-1 repeat(2) { 8-3 }');
+    const alert = editor.main.getByRole('alert');
+    await expect(alert).toContainText(MESSAGES['pt-BR'].invalidRepeat);
+    // What is being written since doesn't change the list.
+    await editor.instructions.fill('1-0');
+
+    let respond = () => {};
+    const held = new Promise<void>((resolve) => (respond = resolve));
+    await page.route(COMPILE_ENDPOINT, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+
+    // The list stays, in the previous language, until the translated one arrives.
+    await expectInOrder(alert, [MESSAGES['en-US'].invalidInstructions, '9-1']);
+    await expect(new EditorPage(page, 'en-US').compileButton).toBeVisible();
+    respond();
+
+    const { invalidRepeat, invalidString } = MESSAGES['en-US'];
+    await expectInOrder(alert, [
+      ...['9-1', invalidString],
+      ...['repeat(2) { 8-3 }', invalidRepeat, '8-3', invalidString],
+    ]);
+    await expect(editor.main.getByRole('textbox').first()).toHaveValue('1-0');
+  }
+);
+
+test(
+  'keeps the list of invalid instructions when it cannot be translated',
+  { tag: NEW_ONLY },
+  async ({ page, isMobile }) => {
+    const editor = new EditorPage(page, 'pt-BR');
+    await editor.open();
+    await editor.compile('9-1');
+    const alert = editor.main.getByRole('alert');
+    await expect(alert).toContainText(MESSAGES['pt-BR'].invalidString);
+
+    await page.route(COMPILE_ENDPOINT, (route) => route.fulfill({ status: 500, json: {} }));
+    const failure = page.waitForResponse(COMPILE_ENDPOINT);
+    await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+    await failure;
+
+    await expectInOrder(alert, [MESSAGES['en-US'].invalidInstructions, '9-1']);
+    await expect(alert).toHaveCount(1);
+  }
+);
+
+// The old version ignores that the labels of 10 strings or more take one more character.
+test('fits blocks of 12 strings on narrow screens', { tag: NEW_ONLY }, async ({ page }) => {
+  const editor = new EditorPage(page, 'pt-BR');
+
+  for (const width of [320, 340, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await editor.open();
+    await editor.showOptions();
+    await editor.select(editor.numberOfStrings, 12);
+    await editor.compile('repeat(40) { 1-0 12-3 }');
+
+    expect(await editor.rowsOfBlock(1)).toHaveLength(14);
+    await expectBlocksToFit(editor);
+  }
+});
+
+test('ignores the response to an older request', { tag: NEW_ONLY }, async ({ page }) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+  await editor.showOptions();
+  await editor.instructions.fill('1-0');
+
+  const responses: ((fret: number) => Promise<void>)[] = [];
+  await page.route(COMPILE_ENDPOINT, (route) => {
+    responses.push(async (fret) => {
+      const tablature = [['   ', `-${fret}-`, '   ']];
+      // The page may have given up on the request already.
+      await route.fulfill({ status: 201, json: { tablature } }).catch(() => {});
+    });
+  });
+
+  // There is no button to press while compiling, so this submits the form as the browser would.
+  const submit = () =>
+    editor.title.evaluate((title) => (title as HTMLInputElement).form!.requestSubmit());
+  await submit();
+  await expect(editor.main.getByRole('progressbar')).toBeVisible();
+  await submit();
+  await expect.poll(() => responses.length).toBe(2);
+  const [respondToFirst, respondToSecond] = responses;
+
+  await respondToFirst(1);
+  await expect(editor.main.getByRole('progressbar')).toBeVisible();
+  await expect(editor.block(1)).toHaveText('');
+
+  await respondToSecond(2);
+  expect((await editor.rowsOfBlock(1))[1]).toBe('1) -2-');
 });

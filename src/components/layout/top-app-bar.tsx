@@ -1,0 +1,144 @@
+'use client';
+
+import TypographyFontBrand from '@/components/common/typography-font-brand';
+import {
+  getPageLinkOpacity,
+  GITHUB_REPOSITORY_URL,
+  LANGUAGE_OPTIONS,
+  PAGE_LINKS,
+} from '@/components/layout/navigation-options';
+import { Link } from '@/i18n/navigation';
+import GitHubIcon from '@mui/icons-material/GitHub';
+import TranslateIcon from '@mui/icons-material/Translate';
+import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import MuiLink from '@mui/material/Link';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Toolbar from '@mui/material/Toolbar';
+import Tooltip from '@mui/material/Tooltip';
+import { useTranslations } from 'next-intl';
+import NextLink from 'next/link';
+import { FC, useState } from 'react';
+
+export interface TopAppBarProps {
+  locale: string;
+  currentPath: string;
+}
+
+// Mobile has these controls in the bottom bar. They are hidden with CSS, because the prerendered page
+// doesn't know the screen size, and would move once scripts removed them.
+const HIDDEN_ON_MOBILE = { display: { xs: 'none', sm: 'block' } };
+
+const TopAppBar: FC<TopAppBarProps> = ({ currentPath, locale }) => {
+  const t = useTranslations('layout');
+
+  const [translationMenuAnchorElement, setTranslationMenuAnchorElement] =
+    useState<null | HTMLElement>(null);
+
+  const handleOpenTranslationMenuAction = (event: React.MouseEvent<HTMLElement>) => {
+    setTranslationMenuAnchorElement(event.currentTarget);
+  };
+
+  const handleCloseTranslationMenuAction = () => {
+    setTranslationMenuAnchorElement(null);
+  };
+
+  return (
+    <AppBar position="static" sx={{ flexGrow: 1, mb: 2 }}>
+      <Toolbar
+        sx={(theme) => ({
+          [theme.breakpoints.up('lg')]: {
+            marginLeft: '16.66%',
+            marginRight: '16.66%',
+          },
+          [theme.breakpoints.down('sm')]: {
+            justifyContent: 'center',
+          },
+        })}
+      >
+        <MuiLink color="inherit" underline="none" component={Link} href={`/`}>
+          <TypographyFontBrand variant="h4" noWrap>
+            Tablab
+          </TypographyFontBrand>
+        </MuiLink>
+
+        <Box sx={{ ...HIDDEN_ON_MOBILE, flexGrow: 1 }}></Box>
+
+        <Box component="nav" sx={HIDDEN_ON_MOBILE}>
+          {PAGE_LINKS.map(({ href, name }) => (
+            <Button
+              key={href}
+              sx={{ opacity: getPageLinkOpacity(href, currentPath) }}
+              color="inherit"
+              component={Link}
+              href={href}
+              aria-label={t(`navigation.${name}.descriptiveLabel`)}
+            >
+              {t(`navigation.${name}.shortLabel`)}
+            </Button>
+          ))}
+
+          <Tooltip title={t('navigation.gitHubRepositoryLink.descriptiveLabel')} arrow>
+            <IconButton
+              sx={{ marginLeft: '1rem' }}
+              color="inherit"
+              target="_blank"
+              rel="noreferrer"
+              component={NextLink}
+              href={GITHUB_REPOSITORY_URL}
+              aria-label={t('navigation.gitHubRepositoryLink.descriptiveLabel')}
+            >
+              <GitHubIcon />
+            </IconButton>
+          </Tooltip>
+        </Box>
+
+        <Box sx={HIDDEN_ON_MOBILE}>
+          <Tooltip title={t('options.language.descriptiveLabel')} arrow>
+            <IconButton
+              color="inherit"
+              aria-label={t('options.language.descriptiveLabel')}
+              aria-controls="translation-menu-options"
+              aria-haspopup="true"
+              onClick={handleOpenTranslationMenuAction}
+            >
+              <TranslateIcon />
+            </IconButton>
+          </Tooltip>
+          <Menu
+            id="translation-menu-options"
+            anchorEl={translationMenuAnchorElement}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'center',
+            }}
+            keepMounted
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'center',
+            }}
+            open={Boolean(translationMenuAnchorElement)}
+            onClose={handleCloseTranslationMenuAction}
+          >
+            {LANGUAGE_OPTIONS.map((language) => (
+              <MenuItem
+                key={language}
+                selected={language === locale}
+                component={Link}
+                href={currentPath}
+                locale={language}
+              >
+                {t(`options.language.localeToLanguage.${language}`)}
+              </MenuItem>
+            ))}
+          </Menu>
+        </Box>
+      </Toolbar>
+    </AppBar>
+  );
+};
+
+export default TopAppBar;

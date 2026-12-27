@@ -17,33 +17,36 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # Installs the version that devEngines in package.json asks for.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+          node-version-file: package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
 
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      # Comma-separated features to test. Empty means all of them.
-      E2E_FEATURES: ''
     steps:
       - uses: actions/checkout@v7
+      # Installs the version that devEngines in package.json asks for.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+          node-version-file: package.json
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       # Builds the app before testing it.
-      - run: npm run test:e2e
-      - name: Upload report, screenshots and videos
+      - run: pnpm test:e2e
+      - name: Upload report and screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:

@@ -1,4 +1,4 @@
-import { Locale } from '../../support/pages';
+import { Locale } from '@e2e/support/pages';
 
 export interface Section {
   /** What follows `#` in a link to the section. */
@@ -33,7 +33,7 @@ export const SECTIONS: Record<Locale, Section[]> = {
       explanations: [
         'A instrução básica também permite a indicação de eventuais técnicas utilizadas para tocar determinadas notas, como bend, slide, hammer-on, pull-off, dentre outras.',
         'As técnicas indicadas acima não são as únicas suportadas pelo Tablab.',
-        'Fique a vontate para utilizar as notações e técnicas',
+        'Fique à vontade para utilizar as notações e técnicas',
       ],
       syntaxes: ['número_da_corda-número_da_casa_com_técnica'],
     },
@@ -63,8 +63,8 @@ export const SECTIONS: Record<Locale, Section[]> = {
       name: 'Repeat',
       explanations: ['A instrução repeat permite a escrita de instruções na tablatura de maneira'],
       syntaxes: [
-        'repeat ( número_de_repetições ) { instruções_à_repetir }',
-        'r ( número_de_repetições ) { instruções_à_repetir }',
+        'repeat ( número_de_repetições ) { instruções_a_repetir }',
+        'r ( número_de_repetições ) { instruções_a_repetir }',
       ],
     },
     {
@@ -137,7 +137,7 @@ export const SECTIONS: Record<Locale, Section[]> = {
         'Writing notes in tablatures that are not possible to write with the basic instruction only;',
         'More practical and convenient tablature writing process;',
         'Formatting and customizing the disposition of notes in the tablature;',
-        'Marking headers and footer sections in the tablature.',
+        'Marking header and footer sections in the tablature.',
       ],
       syntaxes: [],
     },

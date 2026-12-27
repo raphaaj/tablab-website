@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
-import { LOCALES, Locale, expectPageUrl, pagePath } from '../../support/pages';
-import { expect, test } from '../../support/test';
+import { LOCALES, Locale, expectPageUrl, pagePath } from '@e2e/support/pages';
+import { expect, test } from '@e2e/support/test';
 import { RIFFS, readBlocks } from './riffs';
 
 const TEXT: Record<
@@ -80,4 +80,17 @@ test('the riffs change between visits', async ({ page }) => {
 
   // The same three can come up again by chance, but not on every one of these visits.
   await expect.poll(visit, { intervals: [0], timeout: 20_000 }).not.toEqual(first);
+});
+
+test('the riffs appear without errors in the browser', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+
+  await page.goto(pagePath('home', 'pt-BR'));
+  await readRiffs(page, 'pt-BR');
+
+  expect(errors).toEqual([]);
 });

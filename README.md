@@ -1,37 +1,67 @@
-# Tablab Website
+# Tablab
 
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
+A web editor that turns short written instructions into guitar tablatures, which can be read on screen or downloaded as a PDF. It is available in Portuguese and English at [tablab-website.vercel.app](https://tablab-website.vercel.app).
 
+Built with [Next.js](https://nextjs.org/) (App Router), [Material UI](https://mui.com/material-ui/), [next-intl](https://next-intl.dev/) and the [`tablab`](https://www.npmjs.com/package/tablab) library.
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+## Getting started
 
-## Getting Started
-
-First, run the development server:
+You need [Node.js](https://nodejs.org/) 26 and [pnpm](https://pnpm.io/installation) 12.
 
 ```bash
-npm run dev
-# or
-yarn dev
+pnpm install
+pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Development server |
+| `pnpm build`, then `pnpm start` | Production build and server |
+| `pnpm test` | Unit tests. Accepts a file path or `--watch` |
+| `pnpm test:coverage` | Unit tests with a coverage report |
+| `pnpm test:e2e` | [End-to-end tests](#end-to-end-tests) |
+| `pnpm typecheck` | Type checking |
+| `pnpm lint`, `pnpm lint:fix` | ESLint |
+| `pnpm prettier:check`, `pnpm prettier:write` | Formatting |
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Structure
+
+| Folder | Contents |
+| --- | --- |
+| `src/app/[locale]/` | Pages, served under their language, such as `/pt-BR/about` |
+| `src/app/api/` | `POST /api/tablature` compiles a tablature, `POST /api/tablature/download` returns it as a PDF |
+| `src/components/` | React components: `common/`, `layout/` and `tablature/` are shared, the others belong to one page |
+| `src/lib/` | Logic without React, in plain functions, with unit tests next to them |
+| `src/i18n/` | Languages, and the texts in `translations/` |
+| `src/proxy.ts` | Redirects URLs without a language |
+| `e2e/` | End-to-end tests |
+| `docs/adr/` | Architecture decisions |
+
+[`GLOSSARY.md`](GLOSSARY.md) defines the terms used in the code, such as "block" and "instruction".
+
+## Contributing
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), in English:
+
+```
+feat(editor): download the tablature as a PDF
+```
+
+Most behaviour is tested through the running app, by the end-to-end tests. Unit tests are for the logic in `src/lib/`, and for API failures that no request can cause.
 
 ## End-to-end tests
 
 ```bash
-npx playwright install chromium   # once
-npm run test:e2e                  # builds the app, serves it and tests it
-npx playwright show-report        # results with screenshots and videos
+pnpm exec playwright install chromium   # once
+pnpm test:e2e                           # builds the app, serves it and tests it
+pnpm exec playwright show-report        # results with screenshots
 ```
 
-The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It has to run unchanged on the old app (Next.js 14, Pages Router) and on the new one (Next.js 16, App Router), so it must not import anything from `src/`, and it finds elements by role, label or visible text.
+The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It can also run on the previous version of the app (Next.js 14, Pages Router), to compare the two (tests that check texts corrected since then fail there), so it must not import anything from `src/`, and it finds elements by role, label or visible text.
 
 | Variable | Purpose |
 | --- | --- |
@@ -41,37 +71,26 @@ The suite in `e2e/` runs in desktop and mobile Chromium, against a production bu
 | `E2E_PORT` | Port for the local server. Default: 3100. |
 
 ```bash
-E2E_FEATURES=navigation npm run test:e2e
-E2E_BASE_URL=https://preview.example.com E2E_APP_VERSION=new npm run test:e2e
+E2E_FEATURES=navigation pnpm test:e2e
+E2E_BASE_URL=https://preview.example.com E2E_APP_VERSION=new pnpm test:e2e
 ```
 
-Select features with `E2E_FEATURES`, not with a path argument: Playwright matches those against the full path, so `home` would match everything under `/home`. To avoid rebuilding while writing tests, keep `npm run start -- -p 3200` running and point `E2E_BASE_URL` at it.
+Select features with `E2E_FEATURES`, not with a path argument: Playwright matches those against the full path, so `home` would match everything under `/home`. To avoid rebuilding while writing tests, keep `pnpm start -p 3200` running and point `E2E_BASE_URL` at it.
 
 ### Adding tests
 
 - **Features** are the folders in `e2e/features/`. Creating `e2e/features/<feature>/<name>.spec.ts` is enough to add one; there is no list to update. Helpers and expected wording used by one feature stay in its folder. Features named `api-*` run once instead of on both screen sizes.
-- **Shared helpers** are in `e2e/support/`. Import `test` and `expect` from `e2e/support/test`, not from `@playwright/test`. `e2e/support/pages` has the languages, `pagePath` to open a page by its prefixed URL, and `expectPageUrl` to check where a link led. `e2e/support/api` has the error tests that both API endpoints share.
+- **Shared helpers** are in `e2e/support/`, imported through `@e2e/*`. Import `test` and `expect` from `@e2e/support/test`, not from `@playwright/test`. `e2e/support/pages` has the languages, `pagePath` to open a page by its prefixed URL, and `expectPageUrl` to check where a link led. `e2e/support/api` has the error tests that both API endpoints share. `e2e/support/layout` drives the navigation bars and the language menu, and `e2e/support/editor-page` the editor.
 - **Tests apply to both versions** unless marked with `NEW_ONLY`, on a test or a `describe`. Those are skipped on the old app:
 
   ```ts
   test('redirects /about', { tag: NEW_ONLY }, async ({ page }) => { ... });
   ```
 
-- Every test saves a screenshot and a video for visual review. They are never compared, so they can't fail a run.
+- Every test saves a screenshot for visual review. Screenshots are never compared, so they can't fail a run.
 
-CI runs lint, type checking, unit tests and this suite on every pull request, and uploads the results as the `e2e-results` artifact. The features it runs are set by `E2E_FEATURES` in `.github/workflows/ci.yml`.
+CI runs lint, type checking, unit tests and this suite on every pull request. The results, with the screenshots, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The app is deployed on [Vercel](https://vercel.com/), which also creates a preview for every pull request. `engines` in `package.json` chooses the Node.js version, for Vercel and for CI.

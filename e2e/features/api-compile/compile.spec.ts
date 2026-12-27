@@ -1,5 +1,5 @@
-import { expectStatus, testApiErrors } from '../../support/api';
-import { expect, test } from '../../support/test';
+import { expectStatus, testApiErrors } from '@e2e/support/api';
+import { expect, test } from '@e2e/support/test';
 
 const PATH = '/api/tablature';
 
@@ -85,6 +85,18 @@ test.describe('a valid request returns 201 with the compiled tablature', () => {
         '                    ',
       ],
     ]);
+  });
+
+  test('stating the language of the request', async ({ request }) => {
+    for (const locale of ['pt-BR', 'en-US']) {
+      const response = await request.post(PATH, {
+        data: VALID_REQUEST,
+        headers: { 'Accept-Language': locale },
+      });
+
+      await expectStatus(response, 201);
+      expect(response.headers()['content-language']).toBe(locale);
+    }
   });
 
   const limits = {

@@ -1,4 +1,4 @@
-import { Locale } from '../../support/pages';
+import { Locale } from '@e2e/support/pages';
 
 export interface ExamplesTable {
   headers: string[];
@@ -313,7 +313,7 @@ export const EXAMPLES_TABLES: Record<Locale, ExamplesTable[]> = {
     { headers: ['Instrução Merge', 'Resultado na Tablatura'], rows: MERGE },
     { headers: ['Instrução Repeat', 'Resultado na Tablatura'], rows: REPEAT },
     {
-      headers: ['Instruções com uso da instrução space', 'Resultado na Tablatura'],
+      headers: ['Instruções com uso da instrução spacing', 'Resultado na Tablatura'],
       rows: SPACING,
     },
     {
