@@ -77,6 +77,8 @@ E2E_BASE_URL=https://preview.example.com pnpm test:e2e
 
 Select features with `E2E_FEATURES`, not with a path argument: Playwright matches those against the full path, so `home` would match everything under `/home`. To avoid rebuilding while writing tests, keep `pnpm start -p 3200` running and point `E2E_BASE_URL` at it.
 
+Read [`docs/testing.md`](docs/testing.md) before writing or debugging an end-to-end test. It has the lessons learned so far, and how to check which files get deployed.
+
 ### Testing a Vercel preview
 
 Previews ask for a sign-in, which the tests skip with the secret from the Vercel project, in Settings > Deployment Protection > Protection Bypass for Automation. `read -s` keeps it out of the shell history:
