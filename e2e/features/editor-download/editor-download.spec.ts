@@ -113,11 +113,11 @@ test('ignores repeated clicks while downloading', async ({ page }) => {
     await route.continue();
   });
   const downloading = page.waitForEvent('download');
-  await downloadButton.click();
+  // Near the corner, because the progress indicator covers the middle after the first click.
+  await downloadButton.dblclick({ position: { x: 5, y: 5 } });
 
   await expect(downloadButton).toBeDisabled();
   await expect(editor.main.getByRole('progressbar')).toBeVisible();
-  await downloadButton.click({ force: true });
   respond();
 
   await downloading;
