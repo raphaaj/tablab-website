@@ -6,7 +6,7 @@ Built with [Next.js](https://nextjs.org/) (App Router), [Material UI](https://mu
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org/) 22.12 or later, or 24.9 or later to run the unit tests, and [pnpm](https://pnpm.io/installation), whose version is pinned in `package.json`.
+You need [Node.js](https://nodejs.org/) 26 and [pnpm](https://pnpm.io/installation), whose version is pinned in `package.json`.
 
 ```bash
 pnpm install
@@ -93,4 +93,4 @@ CI runs lint, type checking, unit tests and this suite on every pull request. Th
 
 ## Deployment
 
-The app is deployed on [Vercel](https://vercel.com/), which also creates a preview for every pull request. The Node.js version it uses is chosen by `engines` in `package.json`.
+The app is deployed on [Vercel](https://vercel.com/), which also creates a preview for every pull request. `engines` in `package.json` chooses the Node.js version, for Vercel and for CI.
