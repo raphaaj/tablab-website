@@ -1,18 +1,26 @@
 import { Locator, Page } from '@playwright/test';
-import { Locale, PageName } from '../../support/pages';
+import { Locale, PAGES, PageName } from '../../support/pages';
 import { expect } from '../../support/test';
 
 interface LayoutLabels {
   links: Record<PageName, string>;
+  gitHub: string;
   options: string;
   language: string;
   changeLanguage: string;
   languages: Record<Locale, string>;
 }
 
+/** The tooltips of the mobile bar. Those of the desktop bar repeat the label of their control. */
+const MOBILE_TOOLTIPS: Record<Locale, { links: Record<PageName, string>; options: string }> = {
+  'pt-BR': { links: { home: 'Início', editor: 'Editor', about: 'Sobre' }, options: 'Mais opções' },
+  'en-US': { links: { home: 'Home', editor: 'Editor', about: 'About' }, options: 'More options' },
+};
+
 const LABELS: Record<Locale, LayoutLabels> = {
   'pt-BR': {
     links: { home: 'Ir para o início', editor: 'Ir para o editor', about: 'Saber mais' },
+    gitHub: 'Verificar repositório no GitHub',
     options: 'Alternar exibição do menu de opções',
     language: 'Idioma',
     changeLanguage: 'Alterar idioma',
@@ -20,6 +28,7 @@ const LABELS: Record<Locale, LayoutLabels> = {
   },
   'en-US': {
     links: { home: 'Go to homepage', editor: 'Go to editor', about: 'Learn more' },
+    gitHub: 'Check repository on GitHub',
     options: 'Toggle options menu',
     language: 'Language',
     changeLanguage: 'Change language',
@@ -42,18 +51,69 @@ export function navigationLink(bar: Locator, name: PageName, locale: Locale): Lo
   return bar.getByRole('link', { name: LABELS[locale].links[name], exact: true });
 }
 
+/** The name of the app, in the top bar. */
+export function brandLink(page: Page): Locator {
+  return page.getByRole('banner').getByRole('link', { name: 'Tablab', exact: true });
+}
+
+/** On mobile, the link is in the options menu, which has to be open. */
+export function gitHubLink(page: Page, locale: Locale): Locator {
+  return page.getByRole('link', { name: LABELS[locale].gitHub, exact: true });
+}
+
+/** The controls that show a tooltip, with its text. */
+export function controlsWithTooltip(page: Page, locale: Locale, isMobile: boolean) {
+  const labels = LABELS[locale];
+  const bar = navigationBar(page, locale, isMobile);
+
+  if (!isMobile) {
+    return [
+      { control: gitHubLink(page, locale), tooltip: labels.gitHub },
+      {
+        control: page.getByRole('button', { name: labels.changeLanguage }),
+        tooltip: labels.changeLanguage,
+      },
+    ];
+  }
+
+  const { links, options } = MOBILE_TOOLTIPS[locale];
+  return [
+    ...PAGES.map((name) => ({
+      control: navigationLink(bar, name, locale),
+      tooltip: links[name],
+    })),
+    { control: bar.getByRole('button', { name: labels.options }), tooltip: options },
+  ];
+}
+
+/** Opens the language menu on desktop, or the options menu on mobile, and returns an item of it. */
+export async function openLayoutMenu(
+  page: Page,
+  locale: Locale,
+  isMobile: boolean
+): Promise<Locator> {
+  const labels = LABELS[locale];
+  const button = page.getByRole('button', {
+    name: isMobile ? labels.options : labels.changeLanguage,
+  });
+  const item = isMobile
+    ? page.getByRole('button', { name: labels.language, exact: true })
+    : page.getByRole('menuitem', { name: labels.languages[locale], exact: true });
+
+  await openMenu(button, item);
+  return item;
+}
+
 export async function switchLanguage(page: Page, from: Locale, to: Locale, isMobile: boolean) {
   const labels = LABELS[from];
 
   if (isMobile) {
-    const languageButton = page.getByRole('button', { name: labels.language, exact: true });
-    await openMenu(page.getByRole('button', { name: labels.options }), languageButton);
+    const languageButton = await openLayoutMenu(page, from, isMobile);
     await languageButton.click();
     await page.getByRole('link', { name: labels.languages[to], exact: true }).click();
   } else {
-    const option = page.getByRole('menuitem', { name: labels.languages[to], exact: true });
-    await openMenu(page.getByRole('button', { name: labels.changeLanguage }), option);
-    await option.click();
+    await openLayoutMenu(page, from, isMobile);
+    await page.getByRole('menuitem', { name: labels.languages[to], exact: true }).click();
   }
 
   // The current app leaves the menu open, which hides the page from assistive technology and from
