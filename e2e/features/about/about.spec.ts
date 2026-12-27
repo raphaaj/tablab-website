@@ -156,6 +156,30 @@ for (const locale of LOCALES) {
         }
       });
 
+      // The old version compares positions exactly, but some browsers stop a fraction of a pixel
+      // short of the end, such as when the page is zoomed. The one used here never does, so it is
+      // made to report such a position.
+      test(
+        'highlights the last section when the end is a fraction of a pixel away',
+        { tag: NEW_ONLY },
+        async ({ page }) => {
+          await page.addInitScript(() => {
+            const { get } = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
+            const scrollY = () => Math.max(0, get!.call(window) - 0.5);
+            Object.defineProperty(window, 'scrollY', { get: scrollY });
+          });
+          // Tall enough for an earlier heading to be closer to the top at the end of the page.
+          await page.setViewportSize({ width: 1280, height: 1200 });
+          await page.goto(path);
+          const contents = tableOfContents(page, locale);
+          await expectHighlighted(contents, sections[0]);
+
+          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+          await expectHighlighted(contents, sections[sections.length - 1]);
+        }
+      );
+
       test('highlights the section being read', async ({ page }) => {
         await page.goto(path);
         const contents = tableOfContents(page, locale);

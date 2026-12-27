@@ -50,10 +50,11 @@ export function useScrollSpy(elementIdsToSpy: string[]): string | null {
 
     const isPageScrollable =
       document.documentElement.scrollHeight > document.documentElement.clientHeight;
+    // The heights are rounded but the scroll position isn't, so they may never match exactly.
     const isAtEndOfPage =
       isPageScrollable &&
       window.scrollY + document.documentElement.clientHeight >=
-        document.documentElement.scrollHeight;
+        document.documentElement.scrollHeight - 1;
 
     if (isAtEndOfPage) {
       activeElementCandidateData = closestElementToEndOfPageCandidateData;
