@@ -1,22 +1,57 @@
-# Tablab Website
+# Tablab
 
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
+A web editor that turns short written instructions into guitar tablatures, which can be read on screen or downloaded as a PDF. It is available in Portuguese and English at [tablab-website.vercel.app](https://tablab-website.vercel.app).
 
+Built with [Next.js](https://nextjs.org/) (App Router), [Material UI](https://mui.com/material-ui/), [next-intl](https://next-intl.dev/) and the [`tablab`](https://www.npmjs.com/package/tablab) library.
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+## Getting started
 
-## Getting Started
-
-This project uses [pnpm](https://pnpm.io/installation), with its version pinned in `package.json`. Install the dependencies and run the development server:
+You need [Node.js](https://nodejs.org/) 22.12 or later, or 24.9 or later to run the unit tests, and [pnpm](https://pnpm.io/installation), whose version is pinned in `package.json`.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-Pages are in `src/app/[locale]/` and update as you edit them. Each one is served under its language, such as `/pt-BR/about`.
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Development server |
+| `pnpm build`, then `pnpm start` | Production build and server |
+| `pnpm test` | Unit tests. Accepts a file path or `--watch` |
+| `pnpm test:coverage` | Unit tests with a coverage report |
+| `pnpm test:e2e` | [End-to-end tests](#end-to-end-tests) |
+| `pnpm typecheck` | Type checking |
+| `pnpm lint`, `pnpm lint:fix` | ESLint |
+| `pnpm prettier:check`, `pnpm prettier:write` | Formatting |
+
+## Structure
+
+| Folder | Contents |
+| --- | --- |
+| `src/app/[locale]/` | Pages, served under their language, such as `/pt-BR/about` |
+| `src/app/api/` | `POST /api/tablature` compiles a tablature, `POST /api/tablature/download` returns it as a PDF |
+| `src/components/` | React components: `common/`, `layout/` and `tablature/` are shared, the others belong to one page |
+| `src/lib/` | Logic without React, in plain functions, with unit tests next to them |
+| `src/i18n/` | Languages, and the texts in `translations/` |
+| `src/proxy.ts` | Redirects URLs without a language |
+| `e2e/` | End-to-end tests |
+| `docs/adr/` | Architecture decisions |
+
+[`GLOSSARY.md`](GLOSSARY.md) defines the terms used in the code, such as "block" and "instruction".
+
+## Contributing
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), in English:
+
+```
+feat(editor): download the tablature as a PDF
+```
+
+Most behaviour is tested through the running app, by the end-to-end tests. Unit tests are for the logic in `src/lib/`, and for API failures that no request can cause.
 
 ## End-to-end tests
 
@@ -26,7 +61,7 @@ pnpm test:e2e                           # builds the app, serves it and tests it
 pnpm exec playwright show-report        # results with screenshots and videos
 ```
 
-The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It has to run unchanged on the old app (Next.js 14, Pages Router) and on the new one (Next.js 16, App Router), so it must not import anything from `src/`, and it finds elements by role, label or visible text.
+The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It can also run on the previous version of the app (Next.js 14, Pages Router), to compare the two, so it must not import anything from `src/`, and it finds elements by role, label or visible text.
 
 | Variable | Purpose |
 | --- | --- |
@@ -54,19 +89,8 @@ Select features with `E2E_FEATURES`, not with a path argument: Playwright matche
 
 - Every test saves a screenshot and a video for visual review. They are never compared, so they can't fail a run.
 
-CI runs lint, type checking, unit tests and this suite on every pull request, and uploads the results as the `e2e-results` artifact. The features it runs are set by `E2E_FEATURES` in `.github/workflows/ci.yml`: during the migration, only those already ported to the new app.
+CI runs lint, type checking, unit tests and this suite on every pull request. The results, with the screenshots and videos, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/getting-started/deploying) for more details.
+The app is deployed on [Vercel](https://vercel.com/), which also creates a preview for every pull request. The Node.js version it uses is chosen by `engines` in `package.json`.
