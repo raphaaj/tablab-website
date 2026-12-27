@@ -58,7 +58,7 @@ Most behaviour is tested through the running app, by the end-to-end tests. Unit 
 ```bash
 pnpm exec playwright install chromium   # once
 pnpm test:e2e                           # builds the app, serves it and tests it
-pnpm exec playwright show-report        # results with screenshots and videos
+pnpm exec playwright show-report        # results with screenshots
 ```
 
 The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It can also run on the previous version of the app (Next.js 14, Pages Router), to compare the two (tests that check texts corrected since then fail there), so it must not import anything from `src/`, and it finds elements by role, label or visible text.
@@ -87,9 +87,9 @@ Select features with `E2E_FEATURES`, not with a path argument: Playwright matche
   test('redirects /about', { tag: NEW_ONLY }, async ({ page }) => { ... });
   ```
 
-- Every test saves a screenshot and a video for visual review. They are never compared, so they can't fail a run.
+- Every test saves a screenshot for visual review. Screenshots are never compared, so they can't fail a run.
 
-CI runs lint, type checking, unit tests and this suite on every pull request. The results, with the screenshots and videos, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
+CI runs lint, type checking, unit tests and this suite on every pull request. The results, with the screenshots, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
 
 ## Deployment
 
