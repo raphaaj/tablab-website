@@ -1,6 +1,5 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { Locale, PAGES, PageName } from './pages';
-import { expect } from './test';
 
 interface LayoutLabels {
   links: Record<PageName, string>;
@@ -86,6 +85,15 @@ export function controlsWithTooltip(page: Page, locale: Locale, isMobile: boolea
   ];
 }
 
+/** An item of the menu that `openLayoutMenu` opens, found only while it is open. */
+function layoutMenuItem(page: Page, locale: Locale, isMobile: boolean): Locator {
+  const labels = LABELS[locale];
+
+  return isMobile
+    ? page.getByRole('button', { name: labels.language, exact: true })
+    : page.getByRole('menuitem', { name: labels.languages[locale], exact: true });
+}
+
 /** Opens the language menu on desktop, or the options menu on mobile, and returns an item of it. */
 export async function openLayoutMenu(
   page: Page,
@@ -96,9 +104,7 @@ export async function openLayoutMenu(
   const button = page.getByRole('button', {
     name: isMobile ? labels.options : labels.changeLanguage,
   });
-  const item = isMobile
-    ? page.getByRole('button', { name: labels.language, exact: true })
-    : page.getByRole('menuitem', { name: labels.languages[locale], exact: true });
+  const item = layoutMenuItem(page, locale, isMobile);
 
   await openMenu(button, item);
   return item;
@@ -116,10 +122,10 @@ export async function switchLanguage(page: Page, from: Locale, to: Locale, isMob
     await page.getByRole('menuitem', { name: labels.languages[to], exact: true }).click();
   }
 
-  // The current app leaves the menu open, which hides the page from assistive technology and from
-  // role locators. That isn't part of what is being tested, so the menu is closed either way.
   await expect(page.locator('html')).toHaveAttribute('lang', to);
-  await page.keyboard.press('Escape');
+  // Switching replaces the whole page, menu included. An open one would hide the rest of the page
+  // from role locators.
+  await expect(layoutMenuItem(page, to, isMobile)).toHaveCount(0);
 }
 
 /** Retries the click, which has no effect until the page finishes loading its scripts. */

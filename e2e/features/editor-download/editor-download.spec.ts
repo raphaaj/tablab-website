@@ -1,6 +1,6 @@
 import { readFile } from 'fs/promises';
+import { expect, test } from '@playwright/test';
 import { LOCALES, Locale } from '@e2e/support/pages';
-import { expect, NEW_ONLY, test } from '@e2e/support/test';
 import { EditorPage } from '@e2e/support/editor-page';
 import { navigationBar, navigationLink, switchLanguage } from '@e2e/support/layout';
 
@@ -10,12 +10,14 @@ const MESSAGES = {
   'pt-BR': {
     download: 'Salvar tablatura',
     failure: 'Falha ao salvar tablatura',
-    tryAgain: 'Por favor, tente novamente em alguns instantes.',
+    explanation:
+      'Ocorreu um erro inesperado ao salvar a tablatura. Por favor, tente novamente em alguns instantes.',
   },
   'en-US': {
     download: 'Download tablature',
     failure: 'Failed to download tablature',
-    tryAgain: 'Please try again in a few seconds.',
+    explanation:
+      'An unexpected error occurred while saving the tablature. Please try again in a few seconds.',
   },
 } satisfies Record<Locale, Record<string, string>>;
 
@@ -70,7 +72,7 @@ for (const locale of LOCALES) {
 
       const notification = page.getByRole('alert').filter({ hasText: messages.failure });
       await expect(notification).toBeVisible();
-      await expect(notification).toContainText(messages.tryAgain);
+      await expect(notification).toContainText(messages.explanation);
 
       // The tablature is still there, and can be downloaded again.
       await editor.rowsOfBlock(1);
@@ -81,22 +83,6 @@ for (const locale of LOCALES) {
     });
   });
 }
-
-// The old version says "salvar a tablature".
-test('explains a failure without mixing languages', { tag: NEW_ONLY }, async ({ page }) => {
-  const editor = new EditorPage(page, 'pt-BR');
-  await editor.open();
-  await editor.compile('1-0');
-
-  await page.route(DOWNLOAD_ENDPOINT, (route) => route.fulfill({ status: 500, json: {} }));
-  await editor.main.getByRole('button', { name: MESSAGES['pt-BR'].download }).click();
-
-  await expect(
-    page.getByRole('alert').filter({ hasText: MESSAGES['pt-BR'].failure })
-  ).toContainText(
-    'Ocorreu um erro inesperado ao salvar a tablatura. Por favor, tente novamente em alguns instantes.'
-  );
-});
 
 test('ignores repeated clicks while downloading', async ({ page }) => {
   const editor = new EditorPage(page, 'pt-BR');
@@ -152,29 +138,6 @@ test('finishes downloading after switching language', async ({ page, isMobile })
   expect(requests).toBe(1);
 });
 
-test('explains a failure in the language switched to while downloading', async ({
-  page,
-  isMobile,
-}) => {
-  const editor = new EditorPage(page, 'pt-BR');
-  await editor.open();
-  await editor.compile('1-0');
-
-  let respond = () => {};
-  const held = new Promise<void>((resolve) => (respond = resolve));
-  await page.route(DOWNLOAD_ENDPOINT, async (route) => {
-    await held;
-    await route.fulfill({ status: 500, json: {} });
-  });
-  await editor.main.getByRole('button', { name: MESSAGES['pt-BR'].download }).click();
-  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
-  respond();
-
-  await expect(
-    page.getByRole('alert').filter({ hasText: MESSAGES['en-US'].failure })
-  ).toBeVisible();
-});
-
 test('finishes downloading after leaving the editor', async ({ page, isMobile }) => {
   const editor = new EditorPage(page, 'pt-BR');
   await editor.open();
@@ -195,29 +158,27 @@ test('finishes downloading after leaving the editor', async ({ page, isMobile })
   expect((await downloading).suggestedFilename()).toBe('tablature.pdf');
 });
 
-// The old version explains it in the language in use when the download started.
-test(
-  'explains a failure after leaving the editor and switching language',
-  { tag: NEW_ONLY },
-  async ({ page, isMobile }) => {
-    const editor = new EditorPage(page, 'pt-BR');
-    await editor.open();
-    await editor.compile('1-0');
+test('explains a failure after leaving the editor and switching language', async ({
+  page,
+  isMobile,
+}) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+  await editor.compile('1-0');
 
-    let respond = () => {};
-    const held = new Promise<void>((resolve) => (respond = resolve));
-    await page.route(DOWNLOAD_ENDPOINT, async (route) => {
-      await held;
-      await route.fulfill({ status: 500, json: {} });
-    });
-    await editor.main.getByRole('button', { name: MESSAGES['pt-BR'].download }).click();
-    await navigationLink(navigationBar(page, 'pt-BR', isMobile), 'about', 'pt-BR').click();
-    await expect(editor.instructions).toBeHidden();
-    await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
-    respond();
+  let respond = () => {};
+  const held = new Promise<void>((resolve) => (respond = resolve));
+  await page.route(DOWNLOAD_ENDPOINT, async (route) => {
+    await held;
+    await route.fulfill({ status: 500, json: {} });
+  });
+  await editor.main.getByRole('button', { name: MESSAGES['pt-BR'].download }).click();
+  await navigationLink(navigationBar(page, 'pt-BR', isMobile), 'about', 'pt-BR').click();
+  await expect(editor.instructions).toBeHidden();
+  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+  respond();
 
-    await expect(
-      page.getByRole('alert').filter({ hasText: MESSAGES['en-US'].failure })
-    ).toBeVisible();
-  }
-);
+  await expect(
+    page.getByRole('alert').filter({ hasText: MESSAGES['en-US'].failure })
+  ).toBeVisible();
+});

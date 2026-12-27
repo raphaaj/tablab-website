@@ -1,6 +1,5 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect, test } from '@playwright/test';
 import { LOCALES, Locale, PAGES, PageName, expectPageUrl, pagePath } from '@e2e/support/pages';
-import { NEW_ONLY, expect, test } from '@e2e/support/test';
 import {
   brandLink,
   controlsWithTooltip,
@@ -160,8 +159,8 @@ test('the menu closes with Escape or a click outside, staying on the page', asyn
   }
 });
 
-// The old version shows the desktop bar on every screen until scripts load.
-test('loading scripts does not move the page', { tag: NEW_ONLY }, async ({ page, browser }) => {
+// The bar depends on the screen size, which the prerendered page doesn't know.
+test('loading scripts does not move the page', async ({ page, browser }) => {
   const contentTop = async (target: Page) => {
     const box = await target.getByRole('main').boundingBox();
     return box?.y;

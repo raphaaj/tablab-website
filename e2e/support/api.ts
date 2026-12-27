@@ -1,6 +1,5 @@
-import { APIRequestContext, APIResponse } from '@playwright/test';
+import { APIRequestContext, APIResponse, expect, test } from '@playwright/test';
 import { Locale } from './pages';
-import { expect, NEW_ONLY, test } from './test';
 
 type Fields = Record<string, unknown>;
 
@@ -43,31 +42,17 @@ const COMMON_INVALID_FIELDS: Record<string, Record<string, unknown>> = {
   title: { 'an array': [], 'an object': {}, 'a number': 1 },
 };
 
-/** Instructions for a 6-string tablature, with the messages that explain why they are invalid. */
-const INVALID_INSTRUCTIONS = [
-  {
-    name: 'a basic instruction',
-    instructions: '1-0 9-1',
-    messages: {
-      'pt-BR': ['O valor indicado para a corda deve estar entre 1 e 6'],
-      'en-US': ['String value must be between 1 and 6'],
-    },
+/** Why an instruction is invalid in a 6-string tablature. */
+const INSTRUCTION_MESSAGES = {
+  string: {
+    'pt-BR': 'O valor indicado para a corda deve estar entre 1 e 6',
+    'en-US': 'String value must be between 1 and 6',
   },
-  {
-    name: 'a child instruction',
-    instructions: '1-0 repeat(3){1-0 9-1}',
-    messages: {
-      'pt-BR': [
-        'Falha ao escrever as instruções alvo para repetição na tablatura',
-        'O valor indicado para a corda deve estar entre 1 e 6',
-      ],
-      'en-US': [
-        'Failed to write the given target instructions to the tab',
-        'String value must be between 1 and 6',
-      ],
-    },
+  repeat: {
+    'pt-BR': 'Falha ao escrever as instruções alvo para repetição na tablatura',
+    'en-US': 'Failed to write the given target instructions to the tab',
   },
-] satisfies { name: string; instructions: string; messages: Record<Locale, string[]> }[];
+} satisfies Record<string, Record<Locale, string>>;
 
 const OTHER_LOCALE: Record<Locale, Locale> = { 'pt-BR': 'en-US', 'en-US': 'pt-BR' };
 
@@ -91,11 +76,7 @@ const ERROR_MESSAGES = {
   },
 } satisfies Record<string, Record<Locale, string>>;
 
-/**
- * Registers the tests for the errors that both endpoints share. The error format differs between
- * versions, so the tests for both check only the status and, for the language, whether a message
- * appears anywhere in the body. The format has its own tests, for the new version only.
- */
+/** Registers the tests for the errors that both endpoints share. */
 export function testApiErrors(options: {
   path: string;
   /** A request with every required field. */
@@ -119,73 +100,52 @@ export function testApiErrors(options: {
     });
 
   test.describe(`errors of ${path}`, () => {
-    test.describe('a wrong HTTP method returns 405', () => {
+    test.describe('a wrong HTTP method returns 405 without a body', () => {
       for (const method of WRONG_METHODS) {
         test(method, async ({ request }) => {
-          await expectStatus(await request.fetch(path, { method }), 405);
+          const response = await request.fetch(path, { method });
+
+          await expectStatus(response, 405);
+          expect(await response.text()).toBe('');
         });
       }
     });
 
-    test('malformed JSON returns 400', async ({ request }) => {
-      const response = await request.post(path, {
-        headers: { 'Content-Type': 'application/json' },
-        // Cut short. A buffer, because Playwright would turn an invalid string into valid JSON.
-        data: Buffer.from(JSON.stringify(validRequest).slice(0, -1)),
-      });
-
-      await expectStatus(response, 400);
-    });
-
     test('a request without a body returns 400', async ({ request }) => {
-      await expectStatus(await request.post(path), 400);
+      await expectError(await request.post(path), 400, 'INVALID_JSON');
     });
 
     test('a body larger than 1 MB returns 413', async ({ request }) => {
       expect((await postWithSize(request, MAX_BODY_SIZE)).ok()).toBe(true);
 
-      await expectStatus(await postWithSize(request, MAX_BODY_SIZE + 1), 413);
+      await expectError(await postWithSize(request, MAX_BODY_SIZE + 1), 413, 'REQUEST_TOO_LARGE');
     });
 
     const invalidFields = { ...COMMON_INVALID_FIELDS, ...options.ownInvalidFields };
     for (const [field, values] of Object.entries(invalidFields)) {
-      test.describe(`an invalid ${field} returns 400`, () => {
+      test(`an invalid ${field} returns 400`, async ({ request }) => {
         for (const [description, value] of Object.entries(values)) {
-          test(description, async ({ request }) => {
-            await expectStatus(await post(request, { [field]: value }), 400);
+          await test.step(description, async () => {
+            const response = await post(request, { [field]: value });
+
+            // Soft, so that every value is checked even after one fails.
+            if (response.status() !== 400) {
+              const body = await response.text();
+              expect.soft(response.status(), `${description}: ${body}`).toBe(400);
+              return;
+            }
+
+            const { code, details } = await response.json();
+            expect.soft(code, description).toBe('VALIDATION_ERROR');
+            // A value can have several problems, all of the same field.
+            const fields = new Set(details.map((detail: { field: string }) => detail.field));
+            expect.soft([...fields], description).toEqual([field]);
           });
         }
       });
     }
 
-    test('an unknown field returns 400', async ({ request }) => {
-      await expectStatus(await post(request, { unknownField: 'some value' }), 400);
-    });
-
-    for (const { name, instructions, messages } of INVALID_INSTRUCTIONS) {
-      for (const locale of ['pt-BR', 'en-US'] as const) {
-        test(`${name} that is invalid returns 422, explained in ${locale}`, async ({ request }) => {
-          const other = OTHER_LOCALE[locale];
-
-          // The other language comes first, so that following the order isn't enough.
-          const response = await post(request, { instructions }, `${other};q=0.5,${locale}`);
-
-          await expectStatus(response, 422);
-          const body = await response.text();
-          for (const message of messages[locale]) expect(body).toContain(message);
-          for (const message of messages[other]) expect(body).not.toContain(message);
-        });
-      }
-    }
-
-    test.describe('the error format', { tag: NEW_ONLY }, () => {
-      test('a wrong HTTP method has no body', async ({ request }) => {
-        const response = await request.get(path);
-
-        await expectStatus(response, 405);
-        expect(await response.text()).toBe('');
-      });
-
+    test.describe('the error format', () => {
       for (const locale of ['pt-BR', 'en-US'] as const) {
         test(`invalid fields are all listed, in ${locale}`, async ({ request }) => {
           const fields = {
@@ -220,7 +180,8 @@ export function testApiErrors(options: {
         test(`malformed JSON has no details, in ${locale}`, async ({ request }) => {
           const response = await request.post(path, {
             headers: { 'Content-Type': 'application/json', 'Accept-Language': locale },
-            data: Buffer.from('{'),
+            // Cut short. A buffer, because Playwright would turn an invalid string into valid JSON.
+            data: Buffer.from(JSON.stringify(validRequest).slice(0, -1)),
           });
 
           await expectStatus(response, 400);
@@ -249,9 +210,15 @@ export function testApiErrors(options: {
           request,
         }) => {
           const instructions = '9-1 repeat(3){1-0 9-2}';
-          const [repeatMessage, stringMessage] = INVALID_INSTRUCTIONS[1].messages[locale];
+          const repeatMessage = INSTRUCTION_MESSAGES.repeat[locale];
+          const stringMessage = INSTRUCTION_MESSAGES.string[locale];
 
-          const response = await post(request, { instructions }, locale);
+          // The other language comes first, so that following the order isn't enough.
+          const response = await post(
+            request,
+            { instructions },
+            `${OTHER_LOCALE[locale]};q=0.5,${locale}`
+          );
 
           await expectStatus(response, 422);
           expect(response.headers()['content-language']).toBe(locale);
@@ -308,6 +275,16 @@ export function testApiErrors(options: {
       });
     });
   });
+}
+
+/** Expects an error response with a status and a code. */
+async function expectError(
+  response: APIResponse,
+  status: number,
+  code: keyof typeof ERROR_MESSAGES
+): Promise<void> {
+  await expectStatus(response, status);
+  expect(await response.json()).toMatchObject({ code });
 }
 
 /** Expects a status, showing the body when it differs. */

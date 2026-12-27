@@ -61,18 +61,17 @@ pnpm test:e2e                           # builds the app, serves it and tests it
 pnpm exec playwright show-report        # results with screenshots
 ```
 
-The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It can also run on the previous version of the app (Next.js 14, Pages Router), to compare the two (tests that check texts corrected since then fail there), so it must not import anything from `src/`, and it finds elements by role, label or visible text.
+The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It checks the app only from the outside: it must not import anything from `src/`, and it finds elements by role, label or visible text.
 
 | Variable | Purpose |
 | --- | --- |
 | `E2E_FEATURES` | Comma-separated features to run, such as `navigation,home`. Default: all. |
 | `E2E_BASE_URL` | Tests an app that is already running, such as a deployed preview, instead of building this one. |
-| `E2E_APP_VERSION` | `old` or `new`. Required with `E2E_BASE_URL`; otherwise taken from the installed Next.js version. |
 | `E2E_PORT` | Port for the local server. Default: 3100. |
 
 ```bash
 E2E_FEATURES=navigation pnpm test:e2e
-E2E_BASE_URL=https://preview.example.com E2E_APP_VERSION=new pnpm test:e2e
+E2E_BASE_URL=https://preview.example.com pnpm test:e2e
 ```
 
 Select features with `E2E_FEATURES`, not with a path argument: Playwright matches those against the full path, so `home` would match everything under `/home`. To avoid rebuilding while writing tests, keep `pnpm start -p 3200` running and point `E2E_BASE_URL` at it.
@@ -80,13 +79,7 @@ Select features with `E2E_FEATURES`, not with a path argument: Playwright matche
 ### Adding tests
 
 - **Features** are the folders in `e2e/features/`. Creating `e2e/features/<feature>/<name>.spec.ts` is enough to add one; there is no list to update. Helpers and expected wording used by one feature stay in its folder. Features named `api-*` run once instead of on both screen sizes.
-- **Shared helpers** are in `e2e/support/`, imported through `@e2e/*`. Import `test` and `expect` from `@e2e/support/test`, not from `@playwright/test`. `e2e/support/pages` has the languages, `pagePath` to open a page by its prefixed URL, and `expectPageUrl` to check where a link led. `e2e/support/api` has the error tests that both API endpoints share. `e2e/support/layout` drives the navigation bars and the language menu, and `e2e/support/editor-page` the editor.
-- **Tests apply to both versions** unless marked with `NEW_ONLY`, on a test or a `describe`. Those are skipped on the old app:
-
-  ```ts
-  test('redirects /about', { tag: NEW_ONLY }, async ({ page }) => { ... });
-  ```
-
+- **Shared helpers** are in `e2e/support/`, imported through `@e2e/*`. `e2e/support/pages` has the languages, `pagePath` to open a page by its prefixed URL, and `expectPageUrl` to check where a link led. `e2e/support/api` has the error tests that both API endpoints share. `e2e/support/layout` drives the navigation bars and the language menu, and `e2e/support/editor-page` the editor.
 - Every test saves a screenshot for visual review. Screenshots are never compared, so they can't fail a run.
 
 CI runs lint, type checking, unit tests and this suite on every pull request. The results, with the screenshots, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
