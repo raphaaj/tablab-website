@@ -60,22 +60,5 @@ export default defineConfig([
       ],
     },
   },
-  {
-    files: ['e2e/features/**/*.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: '@playwright/test',
-              importNames: ['test', 'expect'],
-              message: 'Import them from e2e/support/test, which applies the NEW_ONLY marker.',
-            },
-          ],
-        },
-      ],
-    },
-  },
   eslintConfigPrettier,
 ]);

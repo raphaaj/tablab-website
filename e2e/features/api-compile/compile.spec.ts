@@ -1,5 +1,5 @@
+import { expect, test } from '@playwright/test';
 import { expectStatus, testApiErrors } from '@e2e/support/api';
-import { expect, test } from '@e2e/support/test';
 
 const PATH = '/api/tablature';
 

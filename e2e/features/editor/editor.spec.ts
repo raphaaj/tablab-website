@@ -1,6 +1,5 @@
-import { Locator } from '@playwright/test';
+import { Locator, expect, test } from '@playwright/test';
 import { LOCALES, Locale, expectPageUrl } from '@e2e/support/pages';
-import { NEW_ONLY, expect, test } from '@e2e/support/test';
 import { navigationBar, navigationLink, switchLanguage } from '@e2e/support/layout';
 import { EditorPage } from '@e2e/support/editor-page';
 
@@ -346,63 +345,57 @@ test('finishes compiling after switching language', async ({ page, isMobile }) =
   await expect(translated.compileButton).toBeVisible();
 });
 
-// The old version keeps the reasons in the language they were requested in.
-test(
-  'explains invalid instructions in the language switched to',
-  { tag: NEW_ONLY },
-  async ({ page, isMobile }) => {
-    const editor = new EditorPage(page, 'pt-BR');
-    await editor.open();
-    await editor.compile('9-1 repeat(2) { 8-3 }');
-    const alert = editor.main.getByRole('alert');
-    await expect(alert).toContainText(MESSAGES['pt-BR'].invalidRepeat);
-    // What is being written since doesn't change the list.
-    await editor.instructions.fill('1-0');
+test('explains invalid instructions in the language switched to', async ({ page, isMobile }) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+  await editor.compile('9-1 repeat(2) { 8-3 }');
+  const alert = editor.main.getByRole('alert');
+  await expect(alert).toContainText(MESSAGES['pt-BR'].invalidRepeat);
+  // What is being written since doesn't change the list.
+  await editor.instructions.fill('1-0');
 
-    let respond = () => {};
-    const held = new Promise<void>((resolve) => (respond = resolve));
-    await page.route(COMPILE_ENDPOINT, async (route) => {
-      await held;
-      await route.continue();
-    });
-    await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+  let respond = () => {};
+  const held = new Promise<void>((resolve) => (respond = resolve));
+  await page.route(COMPILE_ENDPOINT, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
 
-    // The list stays, in the previous language, until the translated one arrives.
-    await expectInOrder(alert, [MESSAGES['en-US'].invalidInstructions, '9-1']);
-    await expect(new EditorPage(page, 'en-US').compileButton).toBeVisible();
-    respond();
+  // The list stays, in the previous language, until the translated one arrives.
+  await expectInOrder(alert, [MESSAGES['en-US'].invalidInstructions, '9-1']);
+  await expect(new EditorPage(page, 'en-US').compileButton).toBeVisible();
+  respond();
 
-    const { invalidRepeat, invalidString } = MESSAGES['en-US'];
-    await expectInOrder(alert, [
-      ...['9-1', invalidString],
-      ...['repeat(2) { 8-3 }', invalidRepeat, '8-3', invalidString],
-    ]);
-    await expect(editor.main.getByRole('textbox').first()).toHaveValue('1-0');
-  }
-);
+  const { invalidRepeat, invalidString } = MESSAGES['en-US'];
+  await expectInOrder(alert, [
+    ...['9-1', invalidString],
+    ...['repeat(2) { 8-3 }', invalidRepeat, '8-3', invalidString],
+  ]);
+  await expect(editor.main.getByRole('textbox').first()).toHaveValue('1-0');
+});
 
-test(
-  'keeps the list of invalid instructions when it cannot be translated',
-  { tag: NEW_ONLY },
-  async ({ page, isMobile }) => {
-    const editor = new EditorPage(page, 'pt-BR');
-    await editor.open();
-    await editor.compile('9-1');
-    const alert = editor.main.getByRole('alert');
-    await expect(alert).toContainText(MESSAGES['pt-BR'].invalidString);
+test('keeps the list of invalid instructions when it cannot be translated', async ({
+  page,
+  isMobile,
+}) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+  await editor.compile('9-1');
+  const alert = editor.main.getByRole('alert');
+  await expect(alert).toContainText(MESSAGES['pt-BR'].invalidString);
 
-    await page.route(COMPILE_ENDPOINT, (route) => route.fulfill({ status: 500, json: {} }));
-    const failure = page.waitForResponse(COMPILE_ENDPOINT);
-    await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
-    await failure;
+  await page.route(COMPILE_ENDPOINT, (route) => route.fulfill({ status: 500, json: {} }));
+  const failure = page.waitForResponse(COMPILE_ENDPOINT);
+  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+  await failure;
 
-    await expectInOrder(alert, [MESSAGES['en-US'].invalidInstructions, '9-1']);
-    await expect(alert).toHaveCount(1);
-  }
-);
+  await expectInOrder(alert, [MESSAGES['en-US'].invalidInstructions, '9-1']);
+  await expect(alert).toHaveCount(1);
+});
 
-// The old version ignores that the labels of 10 strings or more take one more character.
-test('fits blocks of 12 strings on narrow screens', { tag: NEW_ONLY }, async ({ page }) => {
+// The labels of 10 strings or more take one more character.
+test('fits blocks of 12 strings on narrow screens', async ({ page }) => {
   const editor = new EditorPage(page, 'pt-BR');
 
   for (const width of [320, 340, 360]) {
@@ -417,7 +410,7 @@ test('fits blocks of 12 strings on narrow screens', { tag: NEW_ONLY }, async ({ 
   }
 });
 
-test('ignores the response to an older request', { tag: NEW_ONLY }, async ({ page }) => {
+test('ignores the response to an older request', async ({ page }) => {
   const editor = new EditorPage(page, 'pt-BR');
   await editor.open();
   await editor.showOptions();

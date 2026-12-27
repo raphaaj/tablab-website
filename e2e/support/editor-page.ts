@@ -1,6 +1,5 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { Locale, pagePath } from './pages';
-import { expect } from './test';
 
 interface EditorLabels {
   instructions: string;

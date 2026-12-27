@@ -1,6 +1,5 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect } from '@playwright/test';
 import { Locale, PAGES, PageName } from './pages';
-import { expect } from './test';
 
 interface LayoutLabels {
   links: Record<PageName, string>;
@@ -116,10 +115,13 @@ export async function switchLanguage(page: Page, from: Locale, to: Locale, isMob
     await page.getByRole('menuitem', { name: labels.languages[to], exact: true }).click();
   }
 
-  // The current app leaves the menu open, which hides the page from assistive technology and from
-  // role locators. That isn't part of what is being tested, so the menu is closed either way.
   await expect(page.locator('html')).toHaveAttribute('lang', to);
-  await page.keyboard.press('Escape');
+  // Switching replaces the whole page, menu included. An open one would hide the rest of the page
+  // from role locators.
+  const menuItem = isMobile
+    ? page.getByRole('button', { name: LABELS[to].language, exact: true })
+    : page.getByRole('menuitem');
+  await expect(menuItem).toHaveCount(0);
 }
 
 /** Retries the click, which has no effect until the page finishes loading its scripts. */

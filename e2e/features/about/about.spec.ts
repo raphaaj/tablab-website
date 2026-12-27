@@ -1,5 +1,5 @@
+import { expect, test } from '@playwright/test';
 import { LOCALES, Locale, expectPageUrl, pagePath } from '@e2e/support/pages';
-import { NEW_ONLY, expect, test } from '@e2e/support/test';
 import {
   expectHighlighted,
   expectScrolledTo,
@@ -63,18 +63,13 @@ for (const locale of LOCALES) {
       expect(await readExamplesTables(page)).toEqual(EXAMPLES_TABLES[locale]);
     });
 
-    // The old app names this table in Portuguese in both languages.
-    test(
-      'names the table of techniques in the page language',
-      { tag: NEW_ONLY },
-      async ({ page }) => {
-        await page.goto(path);
+    test('names the table of techniques in the page language', async ({ page }) => {
+      await page.goto(path);
 
-        await expect(
-          page.getByRole('table', { name: TEXT[locale].techniquesTable, exact: true })
-        ).toBeVisible();
-      }
-    );
+      await expect(
+        page.getByRole('table', { name: TEXT[locale].techniquesTable, exact: true })
+      ).toBeVisible();
+    });
 
     test('copies an instruction and confirms it', async ({ page, context }) => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -128,8 +123,7 @@ for (const locale of LOCALES) {
     test.describe('table of contents', () => {
       test.skip(({ isMobile }) => isMobile, 'Hidden on small screens');
 
-      // The old app only fills it after its scripts run.
-      test.describe('without scripts', { tag: NEW_ONLY }, () => {
+      test.describe('without scripts', () => {
         test.use({ javaScriptEnabled: false });
 
         test('is already in the page', async ({ page }) => {
@@ -156,29 +150,26 @@ for (const locale of LOCALES) {
         }
       });
 
-      // The old version compares positions exactly, but some browsers stop a fraction of a pixel
-      // short of the end, such as when the page is zoomed. The one used here never does, so it is
-      // made to report such a position.
-      test(
-        'highlights the last section when the end is a fraction of a pixel away',
-        { tag: NEW_ONLY },
-        async ({ page }) => {
-          await page.addInitScript(() => {
-            const { get } = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
-            const scrollY = () => Math.max(0, get!.call(window) - 0.5);
-            Object.defineProperty(window, 'scrollY', { get: scrollY });
-          });
-          // Tall enough for an earlier heading to be closer to the top at the end of the page.
-          await page.setViewportSize({ width: 1280, height: 1200 });
-          await page.goto(path);
-          const contents = tableOfContents(page, locale);
-          await expectHighlighted(contents, sections[0]);
+      // Some browsers stop a fraction of a pixel short of the end, such as when the page is zoomed.
+      // The one used here never does, so it is made to report such a position.
+      test('highlights the last section when the end is a fraction of a pixel away', async ({
+        page,
+      }) => {
+        await page.addInitScript(() => {
+          const { get } = Object.getOwnPropertyDescriptor(window, 'scrollY')!;
+          const scrollY = () => Math.max(0, get!.call(window) - 0.5);
+          Object.defineProperty(window, 'scrollY', { get: scrollY });
+        });
+        // Tall enough for an earlier heading to be closer to the top at the end of the page.
+        await page.setViewportSize({ width: 1280, height: 1200 });
+        await page.goto(path);
+        const contents = tableOfContents(page, locale);
+        await expectHighlighted(contents, sections[0]);
 
-          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
-          await expectHighlighted(contents, sections[sections.length - 1]);
-        }
-      );
+        await expectHighlighted(contents, sections[sections.length - 1]);
+      });
 
       test('highlights the section being read', async ({ page }) => {
         await page.goto(path);

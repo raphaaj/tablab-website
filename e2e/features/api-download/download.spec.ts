@@ -1,7 +1,6 @@
-import { APIResponse } from '@playwright/test';
+import { APIResponse, expect, test } from '@playwright/test';
 import { extractText } from 'unpdf';
 import { expectStatus, testApiErrors } from '@e2e/support/api';
-import { expect, test } from '@e2e/support/test';
 
 const PATH = '/api/tablature/download';
 

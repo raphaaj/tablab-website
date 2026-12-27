@@ -1,11 +1,11 @@
+import { expect, test } from '@playwright/test';
 import { LOCALES, PAGES, expectPageUrl, pagePath } from '@e2e/support/pages';
-import { NEW_ONLY, expect, test } from '@e2e/support/test';
 import { switchLanguage } from '@e2e/support/layout';
 
-/** The path of a page without its language prefix, as in links to the old version. */
+/** The path of a page without its language prefix, as in links shared before URLs had a language. */
 const UNPREFIXED_PATHS = { home: '/', editor: '/editor', about: '/about' };
 
-test.describe('a URL without a language prefix', { tag: NEW_ONLY }, () => {
+test.describe('a URL without a language prefix', () => {
   for (const locale of LOCALES) {
     test.describe(`in a browser in ${locale}`, () => {
       test.use({ locale });

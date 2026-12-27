@@ -1,6 +1,5 @@
-import { Locator, Page } from '@playwright/test';
+import { Locator, Page, expect, test } from '@playwright/test';
 import { LOCALES, Locale, expectPageUrl, pagePath } from '@e2e/support/pages';
-import { expect, test } from '@e2e/support/test';
 import { RIFFS, readBlocks } from './riffs';
 
 const TEXT: Record<

@@ -1,6 +1,6 @@
 import { readFile } from 'fs/promises';
+import { expect, test } from '@playwright/test';
 import { LOCALES, Locale } from '@e2e/support/pages';
-import { expect, NEW_ONLY, test } from '@e2e/support/test';
 import { EditorPage } from '@e2e/support/editor-page';
 import { navigationBar, navigationLink, switchLanguage } from '@e2e/support/layout';
 
@@ -82,8 +82,7 @@ for (const locale of LOCALES) {
   });
 }
 
-// The old version says "salvar a tablature".
-test('explains a failure without mixing languages', { tag: NEW_ONLY }, async ({ page }) => {
+test('explains a failure without mixing languages', async ({ page }) => {
   const editor = new EditorPage(page, 'pt-BR');
   await editor.open();
   await editor.compile('1-0');
@@ -195,29 +194,27 @@ test('finishes downloading after leaving the editor', async ({ page, isMobile })
   expect((await downloading).suggestedFilename()).toBe('tablature.pdf');
 });
 
-// The old version explains it in the language in use when the download started.
-test(
-  'explains a failure after leaving the editor and switching language',
-  { tag: NEW_ONLY },
-  async ({ page, isMobile }) => {
-    const editor = new EditorPage(page, 'pt-BR');
-    await editor.open();
-    await editor.compile('1-0');
+test('explains a failure after leaving the editor and switching language', async ({
+  page,
+  isMobile,
+}) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+  await editor.compile('1-0');
 
-    let respond = () => {};
-    const held = new Promise<void>((resolve) => (respond = resolve));
-    await page.route(DOWNLOAD_ENDPOINT, async (route) => {
-      await held;
-      await route.fulfill({ status: 500, json: {} });
-    });
-    await editor.main.getByRole('button', { name: MESSAGES['pt-BR'].download }).click();
-    await navigationLink(navigationBar(page, 'pt-BR', isMobile), 'about', 'pt-BR').click();
-    await expect(editor.instructions).toBeHidden();
-    await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
-    respond();
+  let respond = () => {};
+  const held = new Promise<void>((resolve) => (respond = resolve));
+  await page.route(DOWNLOAD_ENDPOINT, async (route) => {
+    await held;
+    await route.fulfill({ status: 500, json: {} });
+  });
+  await editor.main.getByRole('button', { name: MESSAGES['pt-BR'].download }).click();
+  await navigationLink(navigationBar(page, 'pt-BR', isMobile), 'about', 'pt-BR').click();
+  await expect(editor.instructions).toBeHidden();
+  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
+  respond();
 
-    await expect(
-      page.getByRole('alert').filter({ hasText: MESSAGES['en-US'].failure })
-    ).toBeVisible();
-  }
-);
+  await expect(
+    page.getByRole('alert').filter({ hasText: MESSAGES['en-US'].failure })
+  ).toBeVisible();
+});

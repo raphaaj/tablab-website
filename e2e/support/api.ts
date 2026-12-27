@@ -1,6 +1,5 @@
-import { APIRequestContext, APIResponse } from '@playwright/test';
+import { APIRequestContext, APIResponse, expect, test } from '@playwright/test';
 import { Locale } from './pages';
-import { expect, NEW_ONLY, test } from './test';
 
 type Fields = Record<string, unknown>;
 
@@ -178,7 +177,7 @@ export function testApiErrors(options: {
       }
     }
 
-    test.describe('the error format', { tag: NEW_ONLY }, () => {
+    test.describe('the error format', () => {
       test('a wrong HTTP method has no body', async ({ request }) => {
         const response = await request.get(path);
 
