@@ -36,7 +36,16 @@
     }
   },
   "home": {
-    "title": "Escreva Tablaturas de Forma Simples"
+    "title": "Escreva Tablaturas de Forma Simples",
+    "description": "Uma aplicação web para escrever tablaturas de maneira prática e rápida. Tablab apresenta funções que te permitem declarar instruções de forma simples e objetiva.",
+    "actions": {
+      "goToEditor": {
+        "label": "Ir para o editor"
+      },
+      "goToAbout": {
+        "label": "Saiba mais"
+      }
+    }
   },
   "about": {
     "sections": {
@@ -194,6 +203,9 @@
       "command": "Indique abaixo a sequência de instruções para geração da tablatura desejada."
     }
   },
+  "tablature": {
+    "blockLabel": "bloco de tablatura {blockNumber}"
+  },
   "instruction-examples": {
     "basicInstruction": {
       "description": "Corda {string} da tablatura, casa {fret}"
@@ -208,5 +220,11 @@
         "pullOff": "Pull-Off"
       }
     }
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Erros de validação identificados",
+    "INVALID_JSON": "O corpo da requisição não é um JSON válido",
+    "COMPILATION_ERROR": "Erro ao renderizar tablatura",
+    "INTERNAL_ERROR": "Erro inesperado"
   }
 }

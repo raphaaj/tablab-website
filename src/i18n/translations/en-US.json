@@ -36,7 +36,16 @@
     }
   },
   "home": {
-    "title": "Write Tablatures the Easy Way"
+    "title": "Write Tablatures the Easy Way",
+    "description": "A web application to write tablatures quickly and easily. It presents functions that allow you to declare instructions simply and objectively.",
+    "actions": {
+      "goToEditor": {
+        "label": "Go to editor"
+      },
+      "goToAbout": {
+        "label": "Learn more"
+      }
+    }
   },
   "about": {
     "sections": {
@@ -194,6 +203,9 @@
       "command": "Please provide below the sequence of instructions for generating the desired tablature."
     }
   },
+  "tablature": {
+    "blockLabel": "tablature block {blockNumber}"
+  },
   "instruction-examples": {
     "basicInstruction": {
       "description": "String {string} of the tablature, fret {fret}"
@@ -208,5 +220,11 @@
         "pullOff": "Pull-Off"
       }
     }
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Validation errors identified",
+    "INVALID_JSON": "The request body is not valid JSON",
+    "COMPILATION_ERROR": "Error on tab rendering",
+    "INTERNAL_ERROR": "Unexpected error"
   }
 }

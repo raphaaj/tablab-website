@@ -85,19 +85,14 @@ function toTablatureInstructionCompilationError(
 ): TablatureInstructionCompilationError {
   const parsedInstruction = writeResult.instructionWriter.parsedInstruction;
 
-  let childInstructionsCompilationErrors: TablatureInstructionCompilationError[] | null = null;
-  if (writeResult.childResults) {
-    childInstructionsCompilationErrors = writeResult.childResults
-      .filter((childResult) => !childResult.success)
-      .map(toTablatureInstructionCompilationError);
-  }
-
   return {
     instruction: parsedInstruction.value,
-    instructionStartIndex: parsedInstruction.readFromIndex,
-    instructionEndIndex: parsedInstruction.readToIndex,
-    compilationErrorType: writeResult.failureReasonIdentifier!,
-    compilationErrorMessage: writeResult.failureMessage!,
-    childInstructionsCompilationErrors,
+    startIndex: parsedInstruction.readFromIndex,
+    endIndex: parsedInstruction.readToIndex,
+    reason: writeResult.failureReasonIdentifier!,
+    message: writeResult.failureMessage!,
+    children: (writeResult.childResults ?? [])
+      .filter((childResult) => !childResult.success)
+      .map(toTablatureInstructionCompilationError),
   };
 }
