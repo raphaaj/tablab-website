@@ -51,11 +51,11 @@
     "sections": {
       "introduction": {
         "name": "Introdução",
-        "introduction": "Tablab é uma aplicação web para escrever tablaturas de maneira prática e rápida. Para isso, são disponibilizadas uma série de instruções, que permitem escrever e configurar elementos na tablatura de maneira atômica. Ao realizar a composição dessas instruções, é possível escrever os mais diferentes tipos de tablaturas."
+        "introduction": "Tablab é uma aplicação web para escrever tablaturas de maneira prática e rápida. Para isso, é disponibilizada uma série de instruções, que permitem escrever e configurar elementos na tablatura de maneira atômica. Ao realizar a composição dessas instruções, é possível escrever os mais diferentes tipos de tablaturas."
       },
       "basicInstruction": {
         "name": "Instrução Básica",
-        "introduction": "A instrução básica é a instrução base do Tablab. Ela permite a escrita de uma determinada nota na tablatura a partir do número da corda e do número da casa referentes à essa nota. Sua utilização ocorre da seguinte forma:",
+        "introduction": "A instrução básica é a instrução base do Tablab. Ela permite a escrita de uma determinada nota na tablatura a partir do número da corda e do número da casa referentes a essa nota. Sua utilização ocorre da seguinte forma:",
         "instructionSyntax": "número_da_corda-número_da_casa",
         "examplesIntroduction": "Abaixo são indicados alguns exemplos de instruções básicas e seus efeitos e resultados na tablatura:",
         "examplesTable": {
@@ -82,14 +82,14 @@
             },
             "relevantObservations": {
               "useOfOtherTechniques": "As técnicas indicadas acima não são as únicas suportadas pelo Tablab. Na verdade, qualquer indicação adicionada após o número da casa na instrução básica será considerada como uma técnica e será escrita na tablatura logo após a casa indicada.",
-              "motivationToUseOtherTechniques": "Fique a vontate para utilizar as notações e técnicas que melhor expressarem suas necessidades!"
+              "motivationToUseOtherTechniques": "Fique à vontade para utilizar as notações e técnicas que melhor expressarem suas necessidades!"
             }
           }
         }
       },
       "advancedInstructions": {
         "name": "Instruções Avançadas",
-        "introduction": "Além da instrução básica, o Tablab disponibiliza instruções adicionais para auxiliar no processo de escrita das tablaturas. Essas instruções extendem a capacidade do Tablab, permitindo:",
+        "introduction": "Além da instrução básica, o Tablab disponibiliza instruções adicionais para auxiliar no processo de escrita das tablaturas. Essas instruções estendem a capacidade do Tablab, permitindo:",
         "extendedCapabilities": {
           "newNotes": "Escrever notas nas tablaturas que não são possíveis apenas com a utilização de instruções básicas",
           "writingMadeEasy": "Maior praticidade e conveniência no processo de escrita das tablaturas",
@@ -97,7 +97,7 @@
           "sections": "Demarcar seções nas tablaturas"
         },
         "introductionForInstructionSyntax": {
-          "extended": "Forma extendida:",
+          "extended": "Forma estendida:",
           "short": "Forma abreviada:"
         },
         "childSections": {
@@ -121,8 +121,8 @@
           "repeat": {
             "name": "Repeat",
             "introduction": "A instrução <repeatInstructionCode></repeatInstructionCode> permite a escrita de instruções na tablatura de maneira repetida, podendo ser utilizada com qualquer tipo de instrução. É bastante útil para a escrita de padrões que se repetem na tablatura. Ela pode ser utilizada em qualquer uma das seguintes formas:",
-            "extendedInstructionSyntax": "repeat ( número_de_repetições ) '{' instruções_à_repetir '}'",
-            "shortInstructionSyntax": "r ( número_de_repetições ) '{' instruções_à_repetir '}'",
+            "extendedInstructionSyntax": "repeat ( número_de_repetições ) '{' instruções_a_repetir '}'",
+            "shortInstructionSyntax": "r ( número_de_repetições ) '{' instruções_a_repetir '}'",
             "examplesIntroduction": "Abaixo são indicados alguns exemplos de instruções <repeatInstructionCode></repeatInstructionCode> e seus resultados na tablatura:",
             "examplesTable": {
               "description": "Exemplos de instruções avançadas do tipo repeat e seus resultados na tablatura",
@@ -147,7 +147,7 @@
             "examplesTable": {
               "description": "Exemplos de instruções avançadas do tipo spacing e seus resultados na tablatura",
               "headers": {
-                "instruction": "Instruções com uso da instrução space",
+                "instruction": "Instruções com uso da instrução spacing",
                 "result": "Resultado na Tablatura"
               }
             }
@@ -276,7 +276,7 @@
     "VALIDATION_ERROR": "Erros de validação identificados",
     "INVALID_JSON": "O corpo da requisição não é um JSON válido",
     "REQUEST_TOO_LARGE": "O corpo da requisição é maior que 1 MB",
-    "COMPILATION_ERROR": "Erro ao renderizar tablatura",
+    "COMPILATION_ERROR": "Erro ao compilar a tablatura",
     "INTERNAL_ERROR": "Erro inesperado"
   }
 }

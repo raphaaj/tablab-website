@@ -86,8 +86,8 @@ const ERROR_MESSAGES = {
     'en-US': 'The request body is larger than 1 MB',
   },
   COMPILATION_ERROR: {
-    'pt-BR': 'Erro ao renderizar tablatura',
-    'en-US': 'Error on tab rendering',
+    'pt-BR': 'Erro ao compilar a tablatura',
+    'en-US': 'Error compiling the tablature',
   },
 } satisfies Record<string, Record<Locale, string>>;
 

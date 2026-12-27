@@ -15,7 +15,7 @@ const MESSAGES = {
   'en-US': {
     download: 'Download tablature',
     failure: 'Failed to download tablature',
-    tryAgain: 'Please, try again in a few seconds.',
+    tryAgain: 'Please try again in a few seconds.',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

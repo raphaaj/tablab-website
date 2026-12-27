@@ -94,7 +94,7 @@
           "newNotes": "Writing notes in tablatures that are not possible to write with the basic instruction only",
           "writingMadeEasy": "More practical and convenient tablature writing process",
           "formatAndCustomization": "Formatting and customizing the disposition of notes in the tablature",
-          "sections": "Marking headers and footer sections in the tablature"
+          "sections": "Marking header and footer sections in the tablature"
         },
         "introductionForInstructionSyntax": {
           "extended": "Extended notation:",
@@ -242,7 +242,7 @@
         },
         "general": {
           "title": "Failed to create tablature",
-          "message": "Please, try again in a few seconds."
+          "message": "Please try again in a few seconds."
         }
       }
     },
@@ -250,7 +250,7 @@
       "label": "Download tablature",
       "error": {
         "title": "Failed to download tablature",
-        "message": "An unexpected error occurred while saving the tablature. Please, try again in a few seconds."
+        "message": "An unexpected error occurred while saving the tablature. Please try again in a few seconds."
       }
     }
   },
@@ -276,7 +276,7 @@
     "VALIDATION_ERROR": "Validation errors identified",
     "INVALID_JSON": "The request body is not valid JSON",
     "REQUEST_TOO_LARGE": "The request body is larger than 1 MB",
-    "COMPILATION_ERROR": "Error on tab rendering",
+    "COMPILATION_ERROR": "Error compiling the tablature",
     "INTERNAL_ERROR": "Unexpected error"
   }
 }

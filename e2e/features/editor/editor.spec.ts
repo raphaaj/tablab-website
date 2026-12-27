@@ -29,7 +29,7 @@ const MESSAGES = {
     invalidRepeat: 'Failed to write the given target instructions to the tab',
     unknownInstruction: 'No method instruction identified for alias "unknown"',
     failure: 'Failed to create tablature',
-    tryAgain: 'Please, try again in a few seconds.',
+    tryAgain: 'Please try again in a few seconds.',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

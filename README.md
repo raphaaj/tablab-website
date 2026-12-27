@@ -61,7 +61,7 @@ pnpm test:e2e                           # builds the app, serves it and tests it
 pnpm exec playwright show-report        # results with screenshots and videos
 ```
 
-The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It can also run on the previous version of the app (Next.js 14, Pages Router), to compare the two, so it must not import anything from `src/`, and it finds elements by role, label or visible text.
+The suite in `e2e/` runs in desktop and mobile Chromium, against a production build. It can also run on the previous version of the app (Next.js 14, Pages Router), to compare the two (tests that check texts corrected since then fail there), so it must not import anything from `src/`, and it finds elements by role, label or visible text.
 
 | Variable | Purpose |
 | --- | --- |
