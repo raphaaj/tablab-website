@@ -11,7 +11,7 @@ const fontFamilies = {
 };
 
 export function createThemeMock(): Theme {
-  let theme = createMuiTheme({ typography, fontFamilies });
+  const theme = createMuiTheme({ typography, fontFamilies });
 
   return theme;
 }

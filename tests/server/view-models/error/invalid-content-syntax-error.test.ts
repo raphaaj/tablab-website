@@ -1,5 +1,6 @@
 import { ErrorCode } from '@common/enums/error-code';
 import { InvalidContentSyntaxError } from '@server/view-models/error/invalid-content-syntax-error';
+import { DefinedError } from 'ajv';
 import { NextApiRequest } from 'next';
 import httpMocks from 'node-mocks-http';
 
@@ -22,7 +23,14 @@ describe(InvalidContentSyntaxError.name, () => {
     it('should create an instance when all the required fields are given', () => {
       const message = 'test message';
       const request = httpMocks.createRequest<NextApiRequest>();
-      const validationErrors = { field: 'value' };
+      const validationErrors: DefinedError[] = [
+        {
+          keyword: 'required',
+          instancePath: '',
+          schemaPath: '#/required',
+          params: { missingProperty: 'instructions' },
+        },
+      ];
 
       const error = new InvalidContentSyntaxError({
         message,

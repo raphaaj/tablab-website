@@ -15,6 +15,8 @@ npm test                  # Run all Jest tests
 npm test -- path/to/test.test.ts  # Run a single test file
 npm test -- --watch       # Watch mode
 npm run test:coverage     # Run tests with coverage report
+npm run test:e2e          # Build the app and run the Playwright suite (see README.md)
+npm run typecheck         # TypeScript check
 
 # Linting & Formatting
 npm run lint              # ESLint check
@@ -36,7 +38,7 @@ Code is split into three layers under `src/`:
 - **`src/common/`** — Shared models, enums, helpers, view models (DTOs) used by both layers
 - **`src/pages/`** — Next.js pages and API routes (`pages/api/tablature/index.ts` and `pages/api/tablature/download.ts`)
 
-Tests mirror this structure under `tests/`.
+Unit tests mirror this structure under `tests/`. End-to-end tests are in `e2e/`; read the "End-to-end tests" section of `README.md` before changing them.
 
 ### Dependency Injection
 

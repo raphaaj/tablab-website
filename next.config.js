@@ -5,7 +5,7 @@ const { i18n } = require('./next-i18next.config');
 module.exports = {
   reactStrictMode: true,
   eslint: {
-    dirs: ['src', 'tests'],
+    dirs: ['src', 'tests', 'e2e', 'playwright.config.ts'],
   },
   i18n,
   images: {

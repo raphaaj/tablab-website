@@ -8,14 +8,16 @@
     "build": "next build",
     "build:clean": "rimraf .next",
     "start": "next start",
+    "typecheck": "tsc --noEmit",
     "test": "jest",
+    "test:e2e": "playwright test",
     "pretest:coverage": "npm run test:coverage:clean",
     "test:coverage": "jest --coverage",
     "test:coverage:clean": "rimraf coverage",
     "lint": "next lint",
     "lint:fix": "npm run lint -- --fix",
-    "prettier:check": "prettier --ignore-path .gitignore --check src/ tests/",
-    "prettier:write": "prettier --ignore-path .gitignore --write src/ tests/"
+    "prettier:check": "prettier --ignore-path .gitignore --check src/ tests/ e2e/ playwright.config.ts",
+    "prettier:write": "prettier --ignore-path .gitignore --write src/ tests/ e2e/ playwright.config.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.11.0",
@@ -42,6 +44,7 @@
   },
   "devDependencies": {
     "@emotion/eslint-plugin": "^11.11.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.4.2",
     "@testing-library/react": "^14.2.1",
     "@testing-library/user-event": "^14.5.2",
@@ -63,7 +66,8 @@
     "prettier": "^3.2.5",
     "rimraf": "^6.0.1",
     "ts-node": "^10.9.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "unpdf": "^1.9.1"
   },
   "config": {
     "commitizen": {
