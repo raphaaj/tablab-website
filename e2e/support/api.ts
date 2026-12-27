@@ -1,6 +1,6 @@
 import { APIRequestContext, APIResponse } from '@playwright/test';
 import { Locale } from './pages';
-import { expect, test } from './test';
+import { expect, NEW_ONLY, test } from './test';
 
 type Fields = Record<string, unknown>;
 
@@ -69,10 +69,26 @@ const INVALID_INSTRUCTIONS = [
 
 const OTHER_LOCALE: Record<Locale, Locale> = { 'pt-BR': 'en-US', 'en-US': 'pt-BR' };
 
+/** The message of each error that a request can cause, by its code. */
+const ERROR_MESSAGES = {
+  VALIDATION_ERROR: {
+    'pt-BR': 'Erros de validação identificados',
+    'en-US': 'Validation errors identified',
+  },
+  INVALID_JSON: {
+    'pt-BR': 'O corpo da requisição não é um JSON válido',
+    'en-US': 'The request body is not valid JSON',
+  },
+  COMPILATION_ERROR: {
+    'pt-BR': 'Erro ao renderizar tablatura',
+    'en-US': 'Error on tab rendering',
+  },
+} satisfies Record<string, Record<Locale, string>>;
+
 /**
  * Registers the tests for the errors that both endpoints share. The error format differs between
- * versions, so they check only the status and, for the language, whether a message appears
- * anywhere in the body.
+ * versions, so the tests for both check only the status and, for the language, whether a message
+ * appears anywhere in the body. The format has its own tests, for the new version only.
  */
 export function testApiErrors(options: {
   path: string;
@@ -142,6 +158,123 @@ export function testApiErrors(options: {
         });
       }
     }
+
+    test.describe('the error format', { tag: NEW_ONLY }, () => {
+      test('a wrong HTTP method has no body', async ({ request }) => {
+        const response = await request.get(path);
+
+        await expectStatus(response, 405);
+        expect(await response.text()).toBe('');
+      });
+
+      for (const locale of ['pt-BR', 'en-US'] as const) {
+        test(`invalid fields are all listed, in ${locale}`, async ({ request }) => {
+          const fields = {
+            instructions: undefined,
+            numberOfStrings: 13,
+            title: 1,
+            firstUnknownField: 'some value',
+            secondUnknownField: 'some value',
+          };
+
+          const response = await post(request, fields, locale);
+
+          await expectStatus(response, 400);
+          expect(response.headers()['content-language']).toBe(locale);
+          const { details, ...error } = await response.json();
+          expect(error).toEqual({
+            code: 'VALIDATION_ERROR',
+            message: ERROR_MESSAGES.VALIDATION_ERROR[locale],
+          });
+          expect(details).toHaveLength(5);
+          expect(details).toEqual(
+            expect.arrayContaining([
+              { field: 'instructions', reason: 'invalid_type' },
+              { field: 'numberOfStrings', reason: 'too_big' },
+              { field: 'title', reason: 'invalid_type' },
+              { field: 'firstUnknownField', reason: 'unrecognized_keys' },
+              { field: 'secondUnknownField', reason: 'unrecognized_keys' },
+            ])
+          );
+        });
+
+        test(`malformed JSON has no details, in ${locale}`, async ({ request }) => {
+          const response = await request.post(path, {
+            headers: { 'Content-Type': 'application/json', 'Accept-Language': locale },
+            data: Buffer.from('{'),
+          });
+
+          await expectStatus(response, 400);
+          expect(response.headers()['content-language']).toBe(locale);
+          expect(await response.json()).toEqual({
+            code: 'INVALID_JSON',
+            message: ERROR_MESSAGES.INVALID_JSON[locale],
+            details: [],
+          });
+        });
+
+        test(`invalid instructions list their child instructions, in ${locale}`, async ({
+          request,
+        }) => {
+          const instructions = '9-1 repeat(3){1-0 9-2}';
+          const [repeatMessage, stringMessage] = INVALID_INSTRUCTIONS[1].messages[locale];
+
+          const response = await post(request, { instructions }, locale);
+
+          await expectStatus(response, 422);
+          expect(response.headers()['content-language']).toBe(locale);
+          expect(await response.json()).toEqual({
+            code: 'COMPILATION_ERROR',
+            message: ERROR_MESSAGES.COMPILATION_ERROR[locale],
+            details: [
+              {
+                instruction: '9-1',
+                startIndex: 0,
+                endIndex: 2,
+                reason: 'BASIC_INSTRUCTION_WITH_NON_WRITABLE_NOTE',
+                message: stringMessage,
+                children: [],
+              },
+              {
+                instruction: 'repeat(3){1-0 9-2}',
+                startIndex: 4,
+                endIndex: 21,
+                reason: 'REPEAT_INSTRUCTION_WITH_INVALID_TARGETS',
+                message: repeatMessage,
+                children: [
+                  {
+                    instruction: '9-2',
+                    startIndex: 18,
+                    endIndex: 20,
+                    reason: 'BASIC_INSTRUCTION_WITH_NON_WRITABLE_NOTE',
+                    message: stringMessage,
+                    children: [],
+                  },
+                ],
+              },
+            ],
+          });
+        });
+      }
+
+      test('a body that is not an object is a problem of no field', async ({ request }) => {
+        const response = await request.post(path, { data: [] });
+
+        await expectStatus(response, 400);
+        expect(await response.json()).toMatchObject({
+          code: 'VALIDATION_ERROR',
+          details: [{ field: null, reason: 'invalid_type' }],
+        });
+      });
+
+      test('an unsupported language falls back to Portuguese', async ({ request }) => {
+        const response = await post(request, { title: 1 }, 'de-DE');
+
+        await expectStatus(response, 400);
+        expect(response.headers()['content-language']).toBe('pt-BR');
+        expect((await response.json()).message).toBe(ERROR_MESSAGES.VALIDATION_ERROR['pt-BR']);
+      });
+    });
   });
 }
 

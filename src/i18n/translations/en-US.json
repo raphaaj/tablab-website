@@ -208,5 +208,11 @@
         "pullOff": "Pull-Off"
       }
     }
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Validation errors identified",
+    "INVALID_JSON": "The request body is not valid JSON",
+    "COMPILATION_ERROR": "Error on tab rendering",
+    "INTERNAL_ERROR": "Unexpected error"
   }
 }
