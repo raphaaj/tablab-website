@@ -24,7 +24,8 @@ export default defineConfig({
   testMatch: selectedFeatures().map((feature) => `e2e/features/${feature}/**/*.spec.ts`),
   outputDir: './test-results',
   fullyParallel: true,
-  workers: 2,
+  // Fixed, because Playwright's default follows the cores and ignores the memory.
+  workers: process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
