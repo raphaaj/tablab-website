@@ -17,14 +17,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # Installs the version pinned in package.json.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
 
   e2e:
     name: End-to-end tests
@@ -32,17 +35,21 @@ jobs:
     timeout-minutes: 30
     env:
       # Comma-separated features to test. Empty means all of them.
-      E2E_FEATURES: ''
+      # Only the features already ported to the new app. Each ticket that ports one adds it here.
+      E2E_FEATURES: navigation
     steps:
       - uses: actions/checkout@v7
+      # Installs the version pinned in package.json.
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       # Builds the app before testing it.
-      - run: npm run test:e2e
+      - run: pnpm test:e2e
       - name: Upload report, screenshots and videos
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

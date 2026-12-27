@@ -1,0 +1,6 @@
+# pnpm fails to install when a package with an install script isn't listed here. These only check or
+# rebuild native binaries that are already prebuilt, so they don't need to run.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
+  unrs-resolver: false

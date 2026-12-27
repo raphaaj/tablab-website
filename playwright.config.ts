@@ -31,7 +31,7 @@ export default defineConfig({
     ? undefined
     : {
         // Always builds, so that the suite can't run against a stale build.
-        command: `npx next build && npx next start --port ${LOCAL_PORT}`,
+        command: `pnpm exec next build && pnpm exec next start --port ${LOCAL_PORT}`,
         url: `${BASE_URL}/en-US`,
         timeout: 10 * 60 * 1000,
         // Fails if the port is taken, instead of testing whatever is running there.
