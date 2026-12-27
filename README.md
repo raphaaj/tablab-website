@@ -82,7 +82,7 @@ Select features with `E2E_FEATURES`, not with a path argument: Playwright matche
 - **Shared helpers** are in `e2e/support/`, imported through `@e2e/*`. `e2e/support/pages` has the languages, `pagePath` to open a page by its prefixed URL, and `expectPageUrl` to check where a link led. `e2e/support/api` has the error tests that both API endpoints share. `e2e/support/layout` drives the navigation bars and the language menu, and `e2e/support/editor-page` the editor.
 - Every test saves a screenshot for visual review. Screenshots are never compared, so they can't fail a run.
 
-CI runs lint, type checking, unit tests and this suite on every pull request. The results, with the screenshots, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
+CI runs lint, the formatting check, type checking, unit tests and this suite on every pull request. The results, with the screenshots, can be downloaded from the run's page on GitHub as the `e2e-results` artifact, for 14 days.
 
 ## Deployment
 
