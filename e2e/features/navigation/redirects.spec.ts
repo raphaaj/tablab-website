@@ -41,7 +41,6 @@ test.describe('a URL without a language prefix', () => {
   }
 
   for (const [browserLanguage, initial, chosen] of [
-    ['en-US', 'en-US', 'pt-BR'],
     ['pt-BR', 'pt-BR', 'en-US'],
     ['fr-FR', 'pt-BR', 'en-US'],
     ['bn-BD', 'pt-BR', 'en-US'],

@@ -61,11 +61,6 @@ for (const locale of LOCALES) {
       await page.goto(path);
 
       expect(await readExamplesTables(page)).toEqual(EXAMPLES_TABLES[locale]);
-    });
-
-    test('names the table of techniques in the page language', async ({ page }) => {
-      await page.goto(path);
-
       await expect(
         page.getByRole('table', { name: TEXT[locale].techniquesTable, exact: true })
       ).toBeVisible();

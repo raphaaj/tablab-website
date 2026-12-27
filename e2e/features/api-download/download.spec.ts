@@ -124,4 +124,8 @@ test('rowsLength is an unknown field and returns 400', async ({ request }) => {
   const response = await request.post(PATH, { data: { ...VALID_REQUEST, rowsLength: 30 } });
 
   await expectStatus(response, 400);
+  expect(await response.json()).toMatchObject({
+    code: 'VALIDATION_ERROR',
+    details: [{ field: 'rowsLength', reason: 'unrecognized_keys' }],
+  });
 });
