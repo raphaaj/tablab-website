@@ -66,10 +66,35 @@ export async function compileTablature(
   };
 }
 
+/**
+ * Compiles instructions that are part of the app and returns the blocks. Throws when they are
+ * invalid, which makes the build fail.
+ */
+export async function compileTablatureOrThrow(
+  instructions: string,
+  options: TablatureCompilationOptions
+): Promise<string[][]> {
+  const result = await compileTablature(instructions, options);
+
+  if (!isSuccessfulTablatureCompilationResult(result)) {
+    const reasons = result.compilationErrors.flatMap(describeCompilationError);
+    throw new Error([`Failed to compile "${instructions}":`, ...reasons].join('\n'));
+  }
+
+  return result.compiledTablature.tablature;
+}
+
 export function isSuccessfulTablatureCompilationResult(
   result: TablatureCompilationResult
 ): result is SuccessfulTablatureCompilationResult {
   return result.tablatureCompiledSuccessfully;
+}
+
+function describeCompilationError(error: TablatureInstructionCompilationError): string[] {
+  return [
+    `- ${error.instruction}: ${error.message}`,
+    ...error.children.flatMap(describeCompilationError),
+  ];
 }
 
 function resolveLocalizer(locale: string | null): Localizer {

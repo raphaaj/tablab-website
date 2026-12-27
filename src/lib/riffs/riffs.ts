@@ -1,7 +1,4 @@
-import {
-  compileTablature,
-  isSuccessfulTablatureCompilationResult,
-} from '@/lib/tablature-compiler/tablature-compiler';
+import { compileTablatureOrThrow } from '@/lib/tablature-compiler/tablature-compiler';
 
 const RIFFS_COMPILATION_OPTIONS = {
   initialSpacing: 3,
@@ -58,17 +55,8 @@ export const RIFFS_INSTRUCTIONS: string[] = [
 /** Compiles each riff to its blocks. Throws when one doesn't compile, so that the build fails. */
 export async function compileRiffs(riffsInstructions: string[]): Promise<string[][][]> {
   return Promise.all(
-    riffsInstructions.map(async (instructions) => {
-      const compilationResult = await compileTablature(instructions, RIFFS_COMPILATION_OPTIONS);
-
-      if (!isSuccessfulTablatureCompilationResult(compilationResult)) {
-        const reasons = compilationResult.compilationErrors.map(
-          ({ instruction, message }) => `${instruction}: ${message}`
-        );
-        throw new Error(`Failed to compile the riff "${instructions}". ${reasons.join(' ')}`);
-      }
-
-      return compilationResult.compiledTablature.tablature;
-    })
+    riffsInstructions.map((instructions) =>
+      compileTablatureOrThrow(instructions, RIFFS_COMPILATION_OPTIONS)
+    )
   );
 }

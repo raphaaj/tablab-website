@@ -2,10 +2,7 @@ import {
   InstructionExample,
   InstructionExamplesSetup,
 } from '@/lib/instruction-examples-setup/instruction-examples-setup';
-import {
-  compileTablature,
-  isSuccessfulTablatureCompilationResult,
-} from '@/lib/tablature-compiler/tablature-compiler';
+import { compileTablatureOrThrow } from '@/lib/tablature-compiler/tablature-compiler';
 
 export type CompiledInstructionExample<TInstructionExample extends InstructionExample> = {
   block: string[];
@@ -26,23 +23,14 @@ export async function compileInstructionExamples<TInstructionExample extends Ins
   const compiledInstructionExamples: CompiledInstructionExample<TInstructionExample>[] = [];
 
   for (const instructionExample of instructionExamples) {
-    const compilationResult = await compileTablature(instructionExample.instruction, {
+    const [block] = await compileTablatureOrThrow(instructionExample.instruction, {
       initialSpacing,
       numberOfStrings,
       rowsLength,
       locale,
     });
 
-    if (!isSuccessfulTablatureCompilationResult(compilationResult)) {
-      throw new Error(
-        `Failed to compile the tablature for the example instruction ${instructionExample.instruction}`
-      );
-    }
-
-    compiledInstructionExamples.push({
-      block: compilationResult.compiledTablature.tablature[0],
-      instructionExample,
-    });
+    compiledInstructionExamples.push({ block, instructionExample });
   }
 
   return compiledInstructionExamples;

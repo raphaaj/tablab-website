@@ -1,5 +1,6 @@
 import {
   compileTablature,
+  compileTablatureOrThrow,
   FailedTablatureCompilationResult,
   isSuccessfulTablatureCompilationResult,
   SuccessfulTablatureCompilationResult,
@@ -83,6 +84,29 @@ describe(compileTablature.name, () => {
     expect((result as FailedTablatureCompilationResult).compilationErrors).toMatchObject([
       { message },
     ]);
+  });
+});
+
+describe(compileTablatureOrThrow.name, () => {
+  const options = { initialSpacing: 1, numberOfStrings: 2, rowsLength: 15, locale: 'en-US' };
+
+  it('returns the blocks', async () => {
+    expect(await compileTablatureOrThrow('1-0', options)).toEqual([
+      ['               ', '-0-------------', '---------------', '               '],
+    ]);
+  });
+
+  it('fails with the reason of each invalid instruction, child instructions included', async () => {
+    const compilation = compileTablatureOrThrow('1-0 9-1 r(2) { 1-0 8-2 }', options);
+
+    await expect(compilation).rejects.toThrow(
+      [
+        'Failed to compile "1-0 9-1 r(2) { 1-0 8-2 }":',
+        '- 9-1: String value must be between 1 and 2',
+        '- r(2) { 1-0 8-2 }: Failed to write the given target instructions to the tab',
+        '- 8-2: String value must be between 1 and 2',
+      ].join('\n')
+    );
   });
 });
 
