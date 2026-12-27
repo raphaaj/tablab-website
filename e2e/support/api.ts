@@ -129,8 +129,11 @@ export function testApiErrors(options: {
             const response = await post(request, { [field]: value });
 
             // Soft, so that every value is checked even after one fails.
-            expect.soft(response.status(), description).toBe(400);
-            if (response.status() !== 400) return;
+            if (response.status() !== 400) {
+              const body = await response.text();
+              expect.soft(response.status(), `${description}: ${body}`).toBe(400);
+              return;
+            }
 
             const { code, details } = await response.json();
             expect.soft(code, description).toBe('VALIDATION_ERROR');
