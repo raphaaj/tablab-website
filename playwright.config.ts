@@ -4,7 +4,8 @@ import { BASE_URL, IS_REMOTE_TARGET, LOCAL_PORT } from './e2e/support/target';
 
 export default defineConfig({
   testDir: './e2e/features',
-  testMatch: selectedFeatures().map((feature) => `${feature}/**/*.spec.ts`),
+  // Playwright matches the full path, where `home/**` alone would match everything under `/home`.
+  testMatch: selectedFeatures().map((feature) => `e2e/features/${feature}/**/*.spec.ts`),
   outputDir: './test-results',
   fullyParallel: true,
   workers: 2,
@@ -23,7 +24,7 @@ export default defineConfig({
       name: 'mobile',
       use: { ...devices['Pixel 7'] },
       // HTTP requests don't depend on the device, so API tests run once.
-      testIgnore: 'api/**',
+      testIgnore: 'e2e/features/api-*/**',
     },
   ],
   webServer: IS_REMOTE_TARGET
