@@ -233,7 +233,8 @@ export function testApiErrors(options: {
         });
 
         test(`a body that is too large has no details, in ${locale}`, async ({ request }) => {
-          const response = await postWithSize(request, 5 * MAX_BODY_SIZE, locale);
+          // Vercel itself refuses more than 4.5 MB, with a response of its own.
+          const response = await postWithSize(request, 2 * MAX_BODY_SIZE, locale);
 
           await expectStatus(response, 413);
           expect(response.headers()['content-language']).toBe(locale);
