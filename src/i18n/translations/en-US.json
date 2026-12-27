@@ -191,8 +191,55 @@
   },
   "editor": {
     "introduction": {
-      "command": "Please provide below the sequence of instructions for generating the desired tablature."
+      "command": "Please provide below the sequence of instructions for generating the desired tablature.",
+      "instructionsGuide": "If necessary, refer to our <guideLink>guide</guideLink> to review the available instructions, how to use them, and usage examples."
+    },
+    "form": {
+      "fields": {
+        "instructions": {
+          "label": "Instructions",
+          "errors": {
+            "required": "You need to provide the instructions to create the tablature",
+            "invalid": "Invalid instructions identified"
+          }
+        },
+        "title": {
+          "label": "Title"
+        },
+        "observations": {
+          "label": "Observations"
+        },
+        "numberOfStrings": {
+          "label": "Number of strings"
+        },
+        "initialSpacing": {
+          "label": "Initial spacing"
+        }
+      },
+      "controls": {
+        "advancedOptions": {
+          "showLabel": "Show advanced options",
+          "hideLabel": "Hide advanced options"
+        },
+        "compile": {
+          "label": "Write tablature"
+        }
+      }
+    },
+    "compilation": {
+      "errors": {
+        "invalidInstructions": {
+          "title": "Invalid instructions identified"
+        },
+        "general": {
+          "title": "Failed to create tablature",
+          "message": "Please, try again in a few seconds."
+        }
+      }
     }
+  },
+  "tablature": {
+    "blockLabel": "tablature block {blockNumber}"
   },
   "instruction-examples": {
     "basicInstruction": {

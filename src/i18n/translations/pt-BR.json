@@ -191,8 +191,55 @@
   },
   "editor": {
     "introduction": {
-      "command": "Indique abaixo a sequência de instruções para geração da tablatura desejada."
+      "command": "Indique abaixo a sequência de instruções para geração da tablatura desejada.",
+      "instructionsGuide": "Se necessário, consulte nosso <guideLink>guia</guideLink> para conferir as instruções disponíveis, como utilizá-las e exemplos de uso."
+    },
+    "form": {
+      "fields": {
+        "instructions": {
+          "label": "Instruções",
+          "errors": {
+            "required": "Você precisa indicar as instruções para gerar a tablatura",
+            "invalid": "Instruções inválidas identificadas"
+          }
+        },
+        "title": {
+          "label": "Título"
+        },
+        "observations": {
+          "label": "Observações"
+        },
+        "numberOfStrings": {
+          "label": "Número de cordas"
+        },
+        "initialSpacing": {
+          "label": "Espaçamento inicial"
+        }
+      },
+      "controls": {
+        "advancedOptions": {
+          "showLabel": "Exibir opções avançadas",
+          "hideLabel": "Ocultar opções avançadas"
+        },
+        "compile": {
+          "label": "Escrever tablatura"
+        }
+      }
+    },
+    "compilation": {
+      "errors": {
+        "invalidInstructions": {
+          "title": "Instruções inválidas identificadas"
+        },
+        "general": {
+          "title": "Falha ao criar tablatura",
+          "message": "Por favor, tente novamente em alguns instantes."
+        }
+      }
     }
+  },
+  "tablature": {
+    "blockLabel": "bloco de tablatura {blockNumber}"
   },
   "instruction-examples": {
     "basicInstruction": {
