@@ -1,6 +1,6 @@
 import { LOCALES, PAGES, expectPageUrl, pagePath } from '../../support/pages';
 import { NEW_ONLY, expect, test } from '../../support/test';
-import { switchLanguage } from './layout';
+import { switchLanguage } from '../../support/layout';
 
 /** The path of a page without its language prefix, as in links to the old version. */
 const UNPREFIXED_PATHS = { home: '/', editor: '/editor', about: '/about' };

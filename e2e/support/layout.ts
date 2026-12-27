@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
-import { Locale, PAGES, PageName } from '../../support/pages';
-import { expect } from '../../support/test';
+import { Locale, PAGES, PageName } from './pages';
+import { expect } from './test';
 
 interface LayoutLabels {
   links: Record<PageName, string>;

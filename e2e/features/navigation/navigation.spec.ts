@@ -9,7 +9,7 @@ import {
   navigationLink,
   openLayoutMenu,
   switchLanguage,
-} from './layout';
+} from '../../support/layout';
 
 /** Text that only appears in one page and language. */
 const PAGE_TEXT: Record<Locale, Record<PageName, string>> = {

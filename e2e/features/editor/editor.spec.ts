@@ -1,8 +1,8 @@
 import { Locator } from '@playwright/test';
 import { LOCALES, Locale, expectPageUrl } from '../../support/pages';
 import { NEW_ONLY, expect, test } from '../../support/test';
-import { navigationBar, navigationLink, switchLanguage } from '../navigation/layout';
-import { EditorPage } from './editor-page';
+import { navigationBar, navigationLink, switchLanguage } from '../../support/layout';
+import { EditorPage } from '../../support/editor-page';
 
 const COMPILE_ENDPOINT = '**/api/tablature';
 
