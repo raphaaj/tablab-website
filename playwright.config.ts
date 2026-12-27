@@ -1,6 +1,22 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, PlaywrightTestConfig } from '@playwright/test';
 import { selectedFeatures } from './e2e/support/features';
-import { BASE_URL, IS_REMOTE_TARGET, LOCAL_PORT } from './e2e/support/target';
+import { BASE_URL, IS_REMOTE_TARGET, LOCAL_PORT, USES_PREVIEW_PROXY } from './e2e/support/target';
+
+/** What has to run during the tests: the app, the proxy to a protected preview, or nothing. */
+function webServer(): PlaywrightTestConfig['webServer'] {
+  if (IS_REMOTE_TARGET && !USES_PREVIEW_PROXY) return undefined;
+
+  return {
+    // Always builds, so that the suite can't run against a stale build.
+    command: USES_PREVIEW_PROXY
+      ? 'node e2e/support/preview-proxy.mts'
+      : `pnpm exec next build && pnpm exec next start --port ${LOCAL_PORT}`,
+    url: `${BASE_URL}/en-US`,
+    timeout: 10 * 60 * 1000,
+    // Fails if the port is taken, instead of testing whatever is running there.
+    reuseExistingServer: false,
+  };
+}
 
 export default defineConfig({
   testDir: './e2e/features',
@@ -28,14 +44,5 @@ export default defineConfig({
       testIgnore: 'e2e/features/api-*/**',
     },
   ],
-  webServer: IS_REMOTE_TARGET
-    ? undefined
-    : {
-        // Always builds, so that the suite can't run against a stale build.
-        command: `pnpm exec next build && pnpm exec next start --port ${LOCAL_PORT}`,
-        url: `${BASE_URL}/en-US`,
-        timeout: 10 * 60 * 1000,
-        // Fails if the port is taken, instead of testing whatever is running there.
-        reuseExistingServer: false,
-      },
+  webServer: webServer(),
 });
