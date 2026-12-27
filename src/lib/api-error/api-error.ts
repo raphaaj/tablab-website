@@ -12,6 +12,7 @@ export type FieldError = {
 export type ApiErrorCause =
   | { code: 'VALIDATION_ERROR'; details: FieldError[] }
   | { code: 'INVALID_JSON'; details: [] }
+  | { code: 'REQUEST_TOO_LARGE'; details: [] }
   | { code: 'COMPILATION_ERROR'; details: TablatureInstructionCompilationError[] }
   | { code: 'INTERNAL_ERROR'; details: [] };
 

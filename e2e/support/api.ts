@@ -7,6 +7,8 @@ type Fields = Record<string, unknown>;
 /** Methods that neither endpoint accepts. */
 const WRONG_METHODS = ['GET', 'PUT', 'PATCH', 'DELETE'];
 
+const MAX_BODY_SIZE = 1024 * 1024;
+
 /** Invalid values of the fields that both endpoints have. `undefined` leaves the field out. */
 const COMMON_INVALID_FIELDS: Record<string, Record<string, unknown>> = {
   initialSpacing: {
@@ -79,6 +81,10 @@ const ERROR_MESSAGES = {
     'pt-BR': 'O corpo da requisição não é um JSON válido',
     'en-US': 'The request body is not valid JSON',
   },
+  REQUEST_TOO_LARGE: {
+    'pt-BR': 'O corpo da requisição é maior que 1 MB',
+    'en-US': 'The request body is larger than 1 MB',
+  },
   COMPILATION_ERROR: {
     'pt-BR': 'Erro ao renderizar tablatura',
     'en-US': 'Error on tab rendering',
@@ -105,6 +111,13 @@ export function testApiErrors(options: {
       headers: acceptLanguage ? { 'Accept-Language': acceptLanguage } : {},
     });
 
+  /** Sends a valid request, made larger by spaces that don't change its meaning. */
+  const postWithSize = (request: APIRequestContext, size: number, acceptLanguage = 'pt-BR') =>
+    request.post(path, {
+      data: Buffer.from(JSON.stringify(validRequest).padEnd(size)),
+      headers: { 'Accept-Language': acceptLanguage, 'Content-Type': 'application/json' },
+    });
+
   test.describe(`errors of ${path}`, () => {
     test.describe('a wrong HTTP method returns 405', () => {
       for (const method of WRONG_METHODS) {
@@ -126,6 +139,12 @@ export function testApiErrors(options: {
 
     test('a request without a body returns 400', async ({ request }) => {
       await expectStatus(await request.post(path), 400);
+    });
+
+    test('a body larger than 1 MB returns 413', async ({ request }) => {
+      expect((await postWithSize(request, MAX_BODY_SIZE)).ok()).toBe(true);
+
+      await expectStatus(await postWithSize(request, MAX_BODY_SIZE + 1), 413);
     });
 
     const invalidFields = { ...COMMON_INVALID_FIELDS, ...options.ownInvalidFields };
@@ -209,6 +228,18 @@ export function testApiErrors(options: {
           expect(await response.json()).toEqual({
             code: 'INVALID_JSON',
             message: ERROR_MESSAGES.INVALID_JSON[locale],
+            details: [],
+          });
+        });
+
+        test(`a body that is too large has no details, in ${locale}`, async ({ request }) => {
+          const response = await postWithSize(request, 5 * MAX_BODY_SIZE, locale);
+
+          await expectStatus(response, 413);
+          expect(response.headers()['content-language']).toBe(locale);
+          expect(await response.json()).toEqual({
+            code: 'REQUEST_TOO_LARGE',
+            message: ERROR_MESSAGES.REQUEST_TOO_LARGE[locale],
             details: [],
           });
         });

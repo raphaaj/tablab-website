@@ -1,4 +1,5 @@
 import { createApiErrorResponse } from '@/lib/api-error/api-error-response';
+import { readRequestBody } from '@/lib/request-body/request-body';
 import { selectRequestLanguage } from '@/lib/request-language/request-language';
 import {
   compileTablature,
@@ -7,6 +8,7 @@ import {
 import {
   compileTablatureRequestSchema,
   CompileTablatureResponse,
+  MAX_TABLATURE_REQUEST_SIZE,
   parseTablatureRequest,
 } from '@/lib/tablature-request/tablature-request';
 
@@ -14,10 +16,12 @@ export async function POST(request: Request): Promise<Response> {
   const locale = selectRequestLanguage(request.headers.get('Accept-Language'));
 
   try {
-    const parsedRequest = parseTablatureRequest(
-      compileTablatureRequestSchema,
-      await request.text()
-    );
+    const body = await readRequestBody(request, MAX_TABLATURE_REQUEST_SIZE);
+    if (body === null) {
+      return await createApiErrorResponse({ code: 'REQUEST_TOO_LARGE', details: [] }, locale);
+    }
+
+    const parsedRequest = parseTablatureRequest(compileTablatureRequestSchema, body);
     if (!parsedRequest.success) return await createApiErrorResponse(parsedRequest.cause, locale);
 
     const { initialSpacing, instructions, numberOfStrings, observations, rowsLength, title } =

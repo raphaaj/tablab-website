@@ -5,6 +5,7 @@ import type { ApiError, ApiErrorCause } from './api-error';
 const STATUS_BY_CODE: Record<ApiErrorCause['code'], number> = {
   VALIDATION_ERROR: 400,
   INVALID_JSON: 400,
+  REQUEST_TOO_LARGE: 413,
   COMPILATION_ERROR: 422,
   INTERNAL_ERROR: 500,
 };

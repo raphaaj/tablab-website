@@ -275,6 +275,7 @@
   "errors": {
     "VALIDATION_ERROR": "Validation errors identified",
     "INVALID_JSON": "The request body is not valid JSON",
+    "REQUEST_TOO_LARGE": "The request body is larger than 1 MB",
     "COMPILATION_ERROR": "Error on tab rendering",
     "INTERNAL_ERROR": "Unexpected error"
   }

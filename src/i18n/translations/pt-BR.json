@@ -275,6 +275,7 @@
   "errors": {
     "VALIDATION_ERROR": "Erros de validação identificados",
     "INVALID_JSON": "O corpo da requisição não é um JSON válido",
+    "REQUEST_TOO_LARGE": "O corpo da requisição é maior que 1 MB",
     "COMPILATION_ERROR": "Erro ao renderizar tablatura",
     "INTERNAL_ERROR": "Erro inesperado"
   }
