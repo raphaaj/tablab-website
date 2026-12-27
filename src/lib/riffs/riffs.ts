@@ -63,7 +63,7 @@ export async function compileRiffs(riffsInstructions: string[]): Promise<string[
 
       if (!isSuccessfulTablatureCompilationResult(compilationResult)) {
         const reasons = compilationResult.compilationErrors.map(
-          ({ instruction, compilationErrorMessage }) => `${instruction}: ${compilationErrorMessage}`
+          ({ instruction, message }) => `${instruction}: ${message}`
         );
         throw new Error(`Failed to compile the riff "${instructions}". ${reasons.join(' ')}`);
       }
