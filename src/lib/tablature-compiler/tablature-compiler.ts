@@ -1,3 +1,4 @@
+import 'server-only';
 import { defaultLocale, SupportedLocale, supportedLocales } from '@/i18n/locales';
 import { TablatureCompilationOptions } from '@/lib/tablature-compiler/types/tablature-compilation-options';
 import {

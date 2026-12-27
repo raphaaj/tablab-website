@@ -1,3 +1,4 @@
+import 'server-only';
 import type { ApiErrorCause, FieldError } from '@/lib/api-error/api-error';
 import { MAX_ROWS_LENGTH } from '@/lib/rows-length/rows-length';
 import { z } from 'zod';

@@ -22,7 +22,7 @@ Plain functions in a single `src/` tree, imported through `@/*` (`docs/adr/0001*
 - **Server Components can't pass functions to MUI components**, which rules out `sx={(theme) => ...}` and `component={Link}` there. Use `LocalizedLinkButton` for links.
 - **Internal links** use `Link` from `@/i18n/navigation`, which keeps the language in the URL.
 - **Switching language replaces the whole page**, so `useState` is lost. Use `useStateAcrossLanguages` for what the user would miss.
-- **Request schemas** import Zod. Browser code takes only types from those modules, with `import type`, to keep Zod out of the bundle.
+- **Server-only modules** in `src/lib/`, such as the compiler, the PDF and the request schemas, start with `import 'server-only'`. Browser code takes only types from them, with `import type`; anything else fails the build.
 
 ## Conventions
 
