@@ -96,7 +96,7 @@
           "formatAndCustomization": "Formatting and customizing the disposition of notes in the tablature",
           "sections": "Marking headers and footer sections in the tablature"
         },
-        "introductionForInstructionSynatx": {
+        "introductionForInstructionSyntax": {
           "extended": "Extended notation:",
           "short": "Short notation:"
         },

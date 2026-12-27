@@ -17,11 +17,11 @@ const InstructionSyntaxList: FC<InstructionSyntaxListProps> = ({
   return (
     <Box component="ul">
       <li>
-        {t('sections.advancedInstructions.introductionForInstructionSynatx.extended')}
+        {t('sections.advancedInstructions.introductionForInstructionSyntax.extended')}
         <InstructionSyntaxPresentation>{extendedInstructionSyntax}</InstructionSyntaxPresentation>
       </li>
       <li>
-        {t('sections.advancedInstructions.introductionForInstructionSynatx.short')}
+        {t('sections.advancedInstructions.introductionForInstructionSyntax.short')}
         <InstructionSyntaxPresentation>{shortInstructionSyntax}</InstructionSyntaxPresentation>
       </li>
     </Box>
