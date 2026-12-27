@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
-import { Locale } from '../../support/pages';
-import { expect } from '../../support/test';
+import { Locale } from '@e2e/support/pages';
+import { expect } from '@e2e/support/test';
 import { ExamplesTable } from './examples';
 import { SECTIONS, Section } from './sections';
 

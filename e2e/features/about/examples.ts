@@ -1,4 +1,4 @@
-import { Locale } from '../../support/pages';
+import { Locale } from '@e2e/support/pages';
 
 export interface ExamplesTable {
   headers: string[];

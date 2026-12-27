@@ -1,8 +1,8 @@
 import { readFile } from 'fs/promises';
-import { LOCALES, Locale } from '../../support/pages';
-import { expect, NEW_ONLY, test } from '../../support/test';
-import { EditorPage } from '../../support/editor-page';
-import { navigationBar, navigationLink, switchLanguage } from '../../support/layout';
+import { LOCALES, Locale } from '@e2e/support/pages';
+import { expect, NEW_ONLY, test } from '@e2e/support/test';
+import { EditorPage } from '@e2e/support/editor-page';
+import { navigationBar, navigationLink, switchLanguage } from '@e2e/support/layout';
 
 const DOWNLOAD_ENDPOINT = '**/api/tablature/download';
 

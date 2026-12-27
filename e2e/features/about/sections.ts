@@ -1,4 +1,4 @@
-import { Locale } from '../../support/pages';
+import { Locale } from '@e2e/support/pages';
 
 export interface Section {
   /** What follows `#` in a link to the section. */

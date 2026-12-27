@@ -1,6 +1,6 @@
 import { Locator, Page } from '@playwright/test';
-import { LOCALES, Locale, PAGES, PageName, expectPageUrl, pagePath } from '../../support/pages';
-import { NEW_ONLY, expect, test } from '../../support/test';
+import { LOCALES, Locale, PAGES, PageName, expectPageUrl, pagePath } from '@e2e/support/pages';
+import { NEW_ONLY, expect, test } from '@e2e/support/test';
 import {
   brandLink,
   controlsWithTooltip,
@@ -9,7 +9,7 @@ import {
   navigationLink,
   openLayoutMenu,
   switchLanguage,
-} from '../../support/layout';
+} from '@e2e/support/layout';
 
 /** Text that only appears in one page and language. */
 const PAGE_TEXT: Record<Locale, Record<PageName, string>> = {
