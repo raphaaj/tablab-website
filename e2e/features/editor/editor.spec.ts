@@ -36,13 +36,11 @@ function range(first: number, last: number): string[] {
   return Array.from({ length: last - first + 1 }, (_, index) => String(first + index));
 }
 
-/** Expects texts to appear one after the other, whatever is between them. */
 async function expectInOrder(locator: Locator, texts: string[]) {
   const escaped = texts.map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   await expect(locator).toHaveText(new RegExp(escaped.join('.*'), 's'));
 }
 
-/** Expects every row to be on a single line and visible without scrolling sideways. */
 async function expectBlocksToFit(editor: EditorPage) {
   const problems = await editor.blocks.evaluateAll((blocks) =>
     blocks.flatMap((block, index) => {
@@ -141,7 +139,6 @@ for (const locale of LOCALES) {
         await expect(editor.instructions).toHaveAccessibleDescription(messages.required);
         await expect(editor.blocks).toHaveCount(0);
 
-        // The message goes away once there is something to compile.
         await editor.compile('1-0');
         await editor.rowsOfBlock(1);
         await expect(editor.main.getByText(messages.required)).toBeHidden();
@@ -170,7 +167,6 @@ for (const locale of LOCALES) {
         ...['unknown(2)', messages.unknownInstruction],
       ]);
 
-      // Each list inside another holds only the children of one instruction.
       const childLists = alert.getByRole('list').getByRole('list');
       const grandchildLists = childLists.getByRole('list');
       await expect(childLists).toHaveCount(2);
@@ -191,7 +187,6 @@ for (const locale of LOCALES) {
       await expectInOrder(alert, [messages.failure, messages.tryAgain]);
       await expect(editor.blocks).toHaveCount(0);
 
-      // Trying again works, and clears the message.
       await page.unroute(COMPILE_ENDPOINT);
       await editor.compile('1-0');
       await editor.rowsOfBlock(1);
@@ -216,8 +211,6 @@ for (const locale of LOCALES) {
     });
   });
 }
-
-// What follows doesn't depend on the language.
 
 test('shows and hides the advanced options, keeping their values', async ({ page }) => {
   const editor = new EditorPage(page, 'pt-BR');
@@ -297,7 +290,10 @@ test('writes longer rows on wider screens', async ({ page }) => {
   expect(wide).toBeGreaterThan(medium);
 });
 
-test('keeps the form and the tablature when switching language', async ({ page, isMobile }) => {
+test('keeps the form and the tablature when switching language, until leaving the page', async ({
+  page,
+  isMobile,
+}) => {
   const editor = new EditorPage(page, 'pt-BR');
   await editor.open();
   await editor.showOptions();
@@ -314,7 +310,6 @@ test('keeps the form and the tablature when switching language', async ({ page, 
   await expect(translated.numberOfStrings).toHaveText('7');
   expect(await translated.rowsOfBlock(1)).toHaveLength(9);
 
-  // Going to another page is what discards them.
   const bar = navigationBar(page, 'en-US', isMobile);
   await navigationLink(bar, 'home', 'en-US').click();
   await expectPageUrl(page, 'home', 'en-US');
@@ -345,14 +340,15 @@ test('finishes compiling after switching language', async ({ page, isMobile }) =
   await expect(translated.compileButton).toBeVisible();
 });
 
-test('explains invalid instructions in the language switched to', async ({ page, isMobile }) => {
+test('keeps the list of invalid instructions until the translated one arrives', async ({
+  page,
+  isMobile,
+}) => {
   const editor = new EditorPage(page, 'pt-BR');
   await editor.open();
-  await editor.compile('9-1 repeat(2) { 8-3 }');
+  await editor.compile('9-1');
   const alert = editor.main.getByRole('alert');
-  await expect(alert).toContainText(MESSAGES['pt-BR'].invalidRepeat);
-  // What is being written since doesn't change the list.
-  await editor.instructions.fill('1-0');
+  await expect(alert).toContainText(MESSAGES['pt-BR'].invalidString);
 
   let respond = () => {};
   const held = new Promise<void>((resolve) => (respond = resolve));
@@ -362,10 +358,25 @@ test('explains invalid instructions in the language switched to', async ({ page,
   });
   await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
 
-  // The list stays, in the previous language, until the translated one arrives.
-  await expectInOrder(alert, [MESSAGES['en-US'].invalidInstructions, '9-1']);
+  await expectInOrder(alert, [
+    MESSAGES['en-US'].invalidInstructions,
+    ...['9-1', MESSAGES['pt-BR'].invalidString],
+  ]);
   await expect(new EditorPage(page, 'en-US').compileButton).toBeVisible();
   respond();
+
+  await expectInOrder(alert, ['9-1', MESSAGES['en-US'].invalidString]);
+});
+
+test('explains invalid instructions in the language switched to', async ({ page, isMobile }) => {
+  const editor = new EditorPage(page, 'pt-BR');
+  await editor.open();
+  await editor.compile('9-1 repeat(2) { 8-3 }');
+  const alert = editor.main.getByRole('alert');
+  await expect(alert).toContainText(MESSAGES['pt-BR'].invalidRepeat);
+  await editor.instructions.fill('1-0');
+
+  await switchLanguage(page, 'pt-BR', 'en-US', isMobile);
 
   const { invalidRepeat, invalidString } = MESSAGES['en-US'];
   await expectInOrder(alert, [

@@ -22,7 +22,7 @@ const BRAND_COLOR: Color = [183, 28, 28];
 const MARGINS = { bottom: 71, left: 42, right: 42, top: 42 };
 
 /** The number of monospace characters that fit in a line of the page. */
-const LINE_LENGTH = 84;
+const CHARACTERS_PER_LINE = 84;
 const MAX_NUMBER_OF_BLOCKS = 100;
 
 export type TablaturePdfContent = {
@@ -34,7 +34,7 @@ export type TablaturePdfContent = {
 
 /** The length that makes the rows, with their labels, take the full width of the page. */
 export function getPdfRowsLength(numberOfStrings: number): number {
-  return LINE_LENGTH - getTablatureRowLabelLength(numberOfStrings);
+  return CHARACTERS_PER_LINE - getTablatureRowLabelLength(numberOfStrings);
 }
 
 /** Creates the whole PDF before returning it, so that a failure never leaves half a file. */

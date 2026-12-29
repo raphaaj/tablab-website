@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { expectStatus, testApiErrors } from '@e2e/support/api';
 
 const PATH = '/api/tablature';
+const HEADER_AND_FOOTER_ROWS = 2;
 
 const VALID_REQUEST = {
   initialSpacing: 1,
@@ -113,8 +114,7 @@ test.describe('a valid request returns 201 with the compiled tablature', () => {
       await expectStatus(response, 201);
       const { tablature } = await response.json();
       expect(tablature).toHaveLength(1);
-      // One row per string, plus the header and footer rows.
-      expect(tablature[0]).toHaveLength(options.numberOfStrings + 2);
+      expect(tablature[0]).toHaveLength(options.numberOfStrings + HEADER_AND_FOOTER_ROWS);
       for (const row of tablature[0]) expect(row).toHaveLength(options.rowsLength);
     });
   }

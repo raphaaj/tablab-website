@@ -103,7 +103,7 @@ const Editor: FC<EditorProps> = ({ children }) => {
               title={compilation.tablature.title}
             />
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
-              <DownloadButton tablature={compilation.tablature} />
+              <DownloadButton compiledTablature={compilation.tablature} />
             </Box>
           </>
         )}

@@ -35,8 +35,8 @@ for (const locale of LOCALES) {
 
       const main = page.getByRole('main');
       await expect(main.getByRole('heading')).toHaveText(sections.map(({ name }) => name));
-      for (const { explanations, syntaxes } of sections) {
-        for (const explanation of explanations) {
+      for (const { explanationStarts, syntaxes } of sections) {
+        for (const explanation of explanationStarts) {
           await expect(main.getByText(explanation)).toBeVisible();
         }
         for (const syntax of syntaxes) {

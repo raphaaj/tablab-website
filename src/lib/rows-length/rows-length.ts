@@ -8,9 +8,9 @@ export const MAX_ROWS_LENGTH = 500;
 const NUMBER_OF_STRINGS_WITH_SHORTEST_LABEL = 1;
 
 /** The length of the rows, without their labels, that makes a block fit in a width in pixels. */
-export function getRowsLengthToFit(availableWidth: number, numberOfStrings: number): number {
+export function getRowsLengthToFit(widthInPixels: number, numberOfStrings: number): number {
   // This relation was determined empirically, with the shortest row labels.
-  const rowsLength = Math.trunc(0.103 * availableWidth - 6.58);
+  const rowsLength = Math.trunc(0.103 * widthInPixels - 6.58);
   const extraLabelLength =
     getTablatureRowLabelLength(numberOfStrings) -
     getTablatureRowLabelLength(NUMBER_OF_STRINGS_WITH_SHORTEST_LABEL);

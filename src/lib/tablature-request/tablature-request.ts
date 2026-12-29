@@ -4,7 +4,7 @@ import { MAX_ROWS_LENGTH } from '@/lib/rows-length/rows-length';
 import { z } from 'zod';
 
 /** In bytes, for every tablature endpoint. The error message mentions it. */
-export const MAX_TABLATURE_REQUEST_SIZE = 1024 * 1024;
+export const MAX_TABLATURE_REQUEST_BYTES = 1024 * 1024;
 
 /** The fields that every tablature endpoint accepts. Extend it with the ones of a single endpoint. */
 export const tablatureRequestSchema = z.strictObject({

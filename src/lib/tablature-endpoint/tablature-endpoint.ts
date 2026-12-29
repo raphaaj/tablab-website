@@ -9,7 +9,7 @@ import {
   isSuccessfulTablatureCompilationResult,
 } from '@/lib/tablature-compiler/tablature-compiler';
 import {
-  MAX_TABLATURE_REQUEST_SIZE,
+  MAX_TABLATURE_REQUEST_BYTES,
   parseTablatureRequest,
   TablatureRequest,
 } from '@/lib/tablature-request/tablature-request';
@@ -34,7 +34,7 @@ export async function respondToTablatureRequest<TRequest extends TablatureReques
   const locale = selectRequestLanguage(request.headers.get('Accept-Language'));
 
   try {
-    const body = await readRequestBody(request, MAX_TABLATURE_REQUEST_SIZE);
+    const body = await readRequestBody(request, MAX_TABLATURE_REQUEST_BYTES);
     if (body === null) {
       return await createApiErrorResponse({ code: 'REQUEST_TOO_LARGE', details: [] }, locale);
     }

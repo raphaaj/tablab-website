@@ -71,13 +71,16 @@ export async function readExamplesTables(page: Page): Promise<ExamplesTable[]> {
         )
       );
 
-    result.push({ headers, rows: rows.map((cells) => cells.map(withoutBlankSpace)) });
+    result.push({
+      headers,
+      rows: rows.map((cells) => cells.map(withoutBlankLinesOrTrailingSpaces)),
+    });
   }
   return result;
 }
 
 /** Drops blank lines and trailing spaces, keeping the spaces that align a header or footer row. */
-function withoutBlankSpace(text: string): string {
+function withoutBlankLinesOrTrailingSpaces(text: string): string {
   return text
     .split('\n')
     .map((line) => line.trimEnd())
