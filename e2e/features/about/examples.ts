@@ -2,11 +2,9 @@ import { Locale } from '@e2e/support/pages';
 
 export interface ExamplesTable {
   headers: string[];
-  /** The text of each cell, row by row. */
   rows: string[][];
 }
 
-/** A block as displayed: one line per row, without trailing spaces. */
 function block(...rows: string[]): string {
   return rows.join('\n');
 }
@@ -193,7 +191,6 @@ const SPACING: string[][] = [
   ],
 ];
 
-/** The only examples with a header row. */
 const HEADER: string[][] = [
   [
     'header(Intro) header(Chorus)',
@@ -221,7 +218,6 @@ const HEADER: string[][] = [
   ],
 ];
 
-/** The only examples with a footer row. */
 const FOOTER: string[][] = [
   [
     'footer(x2) footer(x3)',
@@ -302,7 +298,6 @@ function basicExamples(describe: (string: number, fret: number) => string): stri
   ];
 }
 
-/** Every table of examples on the page, in order. */
 export const EXAMPLES_TABLES: Record<Locale, ExamplesTable[]> = {
   'pt-BR': [
     {

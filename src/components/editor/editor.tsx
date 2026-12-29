@@ -21,7 +21,6 @@ import { FC, ReactNode, useRef } from 'react';
 const NUMBER_OF_PLACEHOLDER_BLOCKS = 3;
 
 export interface EditorProps {
-  /** What is shown above the form. */
   children?: ReactNode;
 }
 
@@ -103,7 +102,7 @@ const Editor: FC<EditorProps> = ({ children }) => {
               title={compilation.tablature.title}
             />
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 5 }}>
-              <DownloadButton tablature={compilation.tablature} />
+              <DownloadButton compiledTablature={compilation.tablature} />
             </Box>
           </>
         )}

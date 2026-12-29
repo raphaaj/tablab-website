@@ -29,6 +29,10 @@ Plain functions in a single `src/` tree, imported through `@/*` (`docs/adr/0001*
 - **Names** follow `GLOSSARY.md`: "tablature" and "compile", for example.
 - **Texts** go in both files of `src/i18n/translations/`, in ICU syntax: `{name}` for values, `'{'` for a literal brace.
 - **Tests**: observable behaviour goes in `e2e/`, finding elements by role, label or text. Jest covers the exported functions of `src/lib/` and API failures that no request can cause.
+- **Comments** only give a reason that the code can't show: a decision, an external constraint or a non-obvious consequence. This includes doc comments, tests, scripts and config files.
+  - Never describe what the code does. Use a better name, a type or a test name instead.
+  - Never mention future work or known defects, or link to this repository's issues and pull requests. Tell the user what you found, and create an issue only after they agree.
+  - Directives that tools read are exempt, but one that turns a check off must say why.
 - **Commits** follow Conventional Commits, in English: `feat(editor): download the tablature as a PDF`.
 
 ## Agent skills

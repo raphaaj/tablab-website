@@ -12,9 +12,7 @@ import { useEffect } from 'react';
 export type TablatureCompilation =
   | { status: 'idle' }
   | { status: 'compiling'; request: CompileTablatureRequest }
-  /** The tablature comes with the values it was compiled from, whatever is in the form since. */
   | { status: 'compiled'; tablature: CompileTablatureResponse }
-  /** The errors come with their language and with the request, to get them in another language. */
   | {
       status: 'invalid';
       compilationErrors: TablatureInstructionCompilationError[];
@@ -23,7 +21,6 @@ export type TablatureCompilation =
     }
   | { status: 'failed' };
 
-/** Compiles one tablature at a time: only the latest request can change the result. */
 export function useTablatureCompilation(locale: string) {
   const [compilation, setCompilation] = useStateAcrossLanguages<TablatureCompilation>(
     'tablature-compilation',
@@ -62,7 +59,6 @@ export function useTablatureCompilation(locale: string) {
       }
     );
 
-    // Runs when there is a newer request, or when the user leaves the page.
     return () => abortController.abort();
   }, [compilation, locale, setCompilation]);
 

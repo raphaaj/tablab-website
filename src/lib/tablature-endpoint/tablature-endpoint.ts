@@ -9,7 +9,7 @@ import {
   isSuccessfulTablatureCompilationResult,
 } from '@/lib/tablature-compiler/tablature-compiler';
 import {
-  MAX_TABLATURE_REQUEST_SIZE,
+  MAX_TABLATURE_REQUEST_BYTES,
   parseTablatureRequest,
   TablatureRequest,
 } from '@/lib/tablature-request/tablature-request';
@@ -18,7 +18,6 @@ import type { z } from 'zod';
 export type TablatureEndpoint<TRequest extends TablatureRequest> = {
   schema: z.ZodType<TRequest>;
   getRowsLength: (request: TRequest) => number;
-  /** Creates the response with the blocks of the compiled tablature. */
   createResponse: (
     request: TRequest,
     blocks: string[][],
@@ -26,7 +25,6 @@ export type TablatureEndpoint<TRequest extends TablatureRequest> = {
   ) => Response | Promise<Response>;
 };
 
-/** Answers a request with its compiled tablature, or with the error that prevents it. */
 export async function respondToTablatureRequest<TRequest extends TablatureRequest>(
   request: Request,
   { schema, getRowsLength, createResponse }: TablatureEndpoint<TRequest>
@@ -34,7 +32,7 @@ export async function respondToTablatureRequest<TRequest extends TablatureReques
   const locale = selectRequestLanguage(request.headers.get('Accept-Language'));
 
   try {
-    const body = await readRequestBody(request, MAX_TABLATURE_REQUEST_SIZE);
+    const body = await readRequestBody(request, MAX_TABLATURE_REQUEST_BYTES);
     if (body === null) {
       return await createApiErrorResponse({ code: 'REQUEST_TOO_LARGE', details: [] }, locale);
     }

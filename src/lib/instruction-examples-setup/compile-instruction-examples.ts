@@ -9,10 +9,6 @@ export type CompiledInstructionExample<TInstructionExample extends InstructionEx
   instructionExample: TInstructionExample;
 };
 
-/**
- * Compiles every example of the given setup to its tablature block. The examples are authored so
- * that each one fits in a single block, so only the first block is kept.
- */
 export async function compileInstructionExamples<TInstructionExample extends InstructionExample>(
   instructionExamplesSetup: InstructionExamplesSetup<TInstructionExample>,
   locale: string
@@ -23,6 +19,7 @@ export async function compileInstructionExamples<TInstructionExample extends Ins
   const compiledInstructionExamples: CompiledInstructionExample<TInstructionExample>[] = [];
 
   for (const instructionExample of instructionExamples) {
+    // The examples are authored so that each one fits in a single block.
     const [block] = await compileTablatureOrThrow(instructionExample.instruction, {
       initialSpacing,
       numberOfStrings,

@@ -1,9 +1,5 @@
 import { defaultLocale, SupportedLocale, supportedLocales } from '@/i18n/locales';
 
-/**
- * Selects the supported language that best fits an `Accept-Language` header. A regional variant
- * that isn't supported, such as `en-GB`, selects the supported one of the same language.
- */
 export function selectRequestLanguage(acceptLanguage: string | null): SupportedLocale {
   const preferences = parseAcceptLanguage(acceptLanguage ?? '');
 
@@ -24,7 +20,6 @@ export function selectRequestLanguage(acceptLanguage: string | null): SupportedL
   return defaultLocale;
 }
 
-/** The languages of the header, from the most to the least preferred. */
 function parseAcceptLanguage(acceptLanguage: string): { language: string; quality: number }[] {
   return acceptLanguage
     .split(',')
@@ -32,7 +27,6 @@ function parseAcceptLanguage(acceptLanguage: string): { language: string; qualit
       const [language, ...parameters] = preference.split(';').map((part) => part.trim());
       const quality = parameters.find((parameter) => /^q=/i.test(parameter))?.slice(2) ?? '1';
 
-      // An invalid quality value refuses the language.
       return { language, quality: Number(quality) || 0 };
     })
     .sort((a, b) => b.quality - a.quality);

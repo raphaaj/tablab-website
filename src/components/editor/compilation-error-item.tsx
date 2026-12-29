@@ -9,11 +9,9 @@ export interface CompilationErrorItemProps {
   compilationError: TablatureInstructionCompilationError;
   first?: boolean;
   last?: boolean;
-  /** Whether the instruction isn't a child of another one. */
   root?: boolean;
 }
 
-/** An invalid instruction and the reason, followed by its invalid child instructions. */
 const CompilationErrorItem: FC<CompilationErrorItemProps> = ({
   compilationError: { children, instruction, message },
   first = false,

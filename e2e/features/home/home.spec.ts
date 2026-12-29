@@ -24,7 +24,7 @@ const TEXT: Record<
   },
 };
 
-/** Every riff fits in a single block. */
+// Every riff fits in a single block, so its block 1 is the whole riff.
 function riffBlocks(page: Page, locale: Locale): Locator {
   return page.getByRole('main').getByRole('table', { name: TEXT[locale].block, exact: true });
 }

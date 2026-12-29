@@ -7,7 +7,7 @@ export function sectionHeading(page: Page, section: Section): Locator {
   return page.getByRole('main').getByRole('heading', { name: section.name, exact: true });
 }
 
-/** The list of links to the sections. The headings are links too, but they aren't in a list. */
+// The headings are links too, but they aren't in a list.
 export function tableOfContents(page: Page, locale: Locale): Locator {
   const [first] = SECTIONS[locale];
 
@@ -17,7 +17,7 @@ export function tableOfContents(page: Page, locale: Locale): Locator {
     .filter({ has: page.getByRole('link', { name: first.name, exact: true }) });
 }
 
-/** Expects the page to be scrolled to a section, or to its end if the section is too close to it. */
+// A section near the end of the page is too close to it to reach the top.
 export async function expectScrolledTo(page: Page, section: Section) {
   const heading = sectionHeading(page, section);
 
@@ -33,7 +33,6 @@ export async function expectScrolledTo(page: Page, section: Section) {
   }).toPass({ timeout: 5000 });
 }
 
-/** Expects one entry of the table of contents to stand out, by being bolder than all others. */
 export async function expectHighlighted(contents: Locator, section: Section) {
   await expect
     .poll(async () => {
@@ -49,7 +48,7 @@ export async function expectHighlighted(contents: Locator, section: Section) {
     .toEqual([section.name]);
 }
 
-/** Reads the tables of examples. Blocks are tables too, but without column headers. */
+// Blocks are tables too, but without column headers.
 export async function readExamplesTables(page: Page): Promise<ExamplesTable[]> {
   const tables = page
     .getByRole('main')
@@ -71,13 +70,16 @@ export async function readExamplesTables(page: Page): Promise<ExamplesTable[]> {
         )
       );
 
-    result.push({ headers, rows: rows.map((cells) => cells.map(withoutBlankSpace)) });
+    result.push({
+      headers,
+      rows: rows.map((cells) => cells.map(withoutBlankLinesOrTrailingSpaces)),
+    });
   }
   return result;
 }
 
-/** Drops blank lines and trailing spaces, keeping the spaces that align a header or footer row. */
-function withoutBlankSpace(text: string): string {
+// The leading spaces stay, because they align the header and footer rows.
+function withoutBlankLinesOrTrailingSpaces(text: string): string {
   return text
     .split('\n')
     .map((line) => line.trimEnd())

@@ -20,7 +20,7 @@ const LABELLED_ROWS = [
   `6) ${EMPTY_ROW}`,
 ];
 
-/** The lines of text in each page of a PDF. Its bytes can't be compared, as they always differ. */
+// The bytes of two equal PDFs always differ, so only the text can be compared.
 async function pdfPages(response: APIResponse): Promise<string[][]> {
   const { text } = await extractText(new Uint8Array(await response.body()));
   return text.map((page) => page.split('\n').map((line) => line.trim()));
@@ -78,7 +78,6 @@ test('a long tablature continues on new pages without splitting a block', async 
   const pages = await pdfPages(response);
   expect(pages.length).toBeGreaterThan(1);
 
-  // Every page has only whole blocks: a header followed by the row of each string.
   const partsPerPage = pages.map((lines) =>
     lines.flatMap((line) => line.match(/Part \d+/)?.[0] ?? [])
   );

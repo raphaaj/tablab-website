@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # Installs the version that devEngines in package.json asks for.
+      # No version here, because the action reads it from devEngines in package.json.
       - uses: pnpm/action-setup@v6
         with:
           cache: true
@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      # Installs the version that devEngines in package.json asks for.
+      # No version here, because the action reads it from devEngines in package.json.
       - uses: pnpm/action-setup@v6
         with:
           cache: true
@@ -45,7 +45,6 @@ jobs:
           node-version-file: package.json
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      # Builds the app before testing it.
       - run: pnpm test:e2e
       - name: Upload report and screenshots
         if: ${{ !cancelled() }}
@@ -79,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-      # Installs the version that devEngines in package.json asks for.
+      # No version here, because the action reads it from devEngines in package.json.
       - uses: pnpm/action-setup@v6
         with:
           cache: true

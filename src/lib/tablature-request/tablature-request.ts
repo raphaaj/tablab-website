@@ -3,10 +3,9 @@ import type { ApiErrorCause, FieldError } from '@/lib/api-error/api-error';
 import { MAX_ROWS_LENGTH } from '@/lib/rows-length/rows-length';
 import { z } from 'zod';
 
-/** In bytes, for every tablature endpoint. The error message mentions it. */
-export const MAX_TABLATURE_REQUEST_SIZE = 1024 * 1024;
+// The text of the `REQUEST_TOO_LARGE` error mentions this limit.
+export const MAX_TABLATURE_REQUEST_BYTES = 1024 * 1024;
 
-/** The fields that every tablature endpoint accepts. Extend it with the ones of a single endpoint. */
 export const tablatureRequestSchema = z.strictObject({
   initialSpacing: z.int().min(1),
   instructions: z.string().trim().min(1),
@@ -36,7 +35,6 @@ export type CompileTablatureResponse = {
 export type ParsedTablatureRequest<TRequest> =
   { success: true; request: TRequest } | { success: false; cause: ApiErrorCause };
 
-/** Reads the text of a request body, checking it against the schema of the endpoint. */
 export function parseTablatureRequest<TRequest>(
   schema: z.ZodType<TRequest>,
   body: string

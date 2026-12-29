@@ -23,6 +23,14 @@ export default defineConfig([
     'next-env.d.ts',
   ]),
   {
+    rules: {
+      'no-warning-comments': [
+        'error',
+        { terms: ['todo', 'fixme', 'hack', 'xxx'], location: 'anywhere' },
+      ],
+    },
+  },
+  {
     files: ['**/*.{ts,tsx,mjs}'],
     rules: {
       'no-restricted-imports': [
@@ -40,7 +48,6 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': ['warn', { ignoreRestSiblings: true }],
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/explicit-member-accessibility': 'error',
-      // Members are ordered by kind, then by visibility.
       '@typescript-eslint/member-ordering': [
         'warn',
         {

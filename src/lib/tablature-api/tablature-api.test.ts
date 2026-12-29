@@ -8,7 +8,6 @@ const COMPILE_REQUEST = { ...TABLATURE_REQUEST, rowsLength: 30 };
 
 const fetchMock = jest.spyOn(globalThis, 'fetch');
 
-/** The request that was sent, as the server would see it. */
 async function readSentRequest() {
   expect(fetchMock).toHaveBeenCalledTimes(1);
   const [path, init] = fetchMock.mock.calls[0];

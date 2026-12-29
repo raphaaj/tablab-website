@@ -8,18 +8,18 @@ import { useLocale, useTranslations } from 'next-intl';
 import { FC } from 'react';
 
 export interface DownloadButtonProps {
-  /** What was compiled, whatever is in the form since. */
-  tablature: TablatureRequest;
+  compiledTablature: TablatureRequest;
 }
 
-const DownloadButton: FC<DownloadButtonProps> = ({ tablature }) => {
+const DownloadButton: FC<DownloadButtonProps> = ({ compiledTablature }) => {
   const t = useTranslations('editor.download');
   const locale = useLocale();
   const { download, isDownloading } = useTablatureDownload(locale);
 
   const handleClick = () => {
     // The rest of a compiled tablature would be refused as unknown fields.
-    const { initialSpacing, instructions, numberOfStrings, observations, title } = tablature;
+    const { initialSpacing, instructions, numberOfStrings, observations, title } =
+      compiledTablature;
     download({ initialSpacing, instructions, numberOfStrings, observations, title });
   };
 

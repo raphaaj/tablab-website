@@ -25,7 +25,9 @@ for (const locale of LOCALES) {
   const messages = MESSAGES[locale];
 
   test.describe(`in ${locale}`, () => {
-    test('saves the tablature on screen as a PDF', async ({ page }) => {
+    test('saves the tablature on screen as a PDF, ignoring later changes to the form', async ({
+      page,
+    }) => {
       const editor = new EditorPage(page, locale);
       const downloadButton = editor.main.getByRole('button', { name: messages.download });
       await editor.open();
@@ -38,7 +40,6 @@ for (const locale of LOCALES) {
       await editor.select(editor.initialSpacing, 2);
       await editor.compile('1-0 7-3');
       await editor.rowsOfBlock(1);
-      // Only what was compiled is downloaded, not later changes to the form.
       await editor.title.fill('Another title');
 
       const request = page.waitForRequest(DOWNLOAD_ENDPOINT);
@@ -74,7 +75,6 @@ for (const locale of LOCALES) {
       await expect(notification).toBeVisible();
       await expect(notification).toContainText(messages.explanation);
 
-      // The tablature is still there, and can be downloaded again.
       await editor.rowsOfBlock(1);
       await page.unroute(DOWNLOAD_ENDPOINT);
       const downloading = page.waitForEvent('download');

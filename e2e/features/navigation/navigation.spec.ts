@@ -10,8 +10,7 @@ import {
   switchLanguage,
 } from '@e2e/support/layout';
 
-/** Text that only appears in one page and language. */
-const PAGE_TEXT: Record<Locale, Record<PageName, string>> = {
+const TEXT_UNIQUE_TO_PAGE: Record<Locale, Record<PageName, string>> = {
   'pt-BR': {
     home: 'Escreva Tablaturas de Forma Simples',
     editor: 'Indique abaixo a sequência de instruções para geração da tablatura desejada.',
@@ -27,7 +26,7 @@ const PAGE_TEXT: Record<Locale, Record<PageName, string>> = {
 
 async function expectPage(page: Page, name: PageName, locale: Locale) {
   await expectPageUrl(page, name, locale);
-  await expect(page.getByRole('main').getByText(PAGE_TEXT[locale][name])).toBeVisible();
+  await expect(page.getByRole('main').getByText(TEXT_UNIQUE_TO_PAGE[locale][name])).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
 }
 

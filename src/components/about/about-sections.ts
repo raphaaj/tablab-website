@@ -1,6 +1,5 @@
 import { SectionHeadingLevel } from '@/components/common/section-heading';
 
-/** What follows `#` in a link to each section. */
 export const ABOUT_SECTION_IDS = {
   introduction: 'introduction',
   basicInstruction: 'basic-instruction',
