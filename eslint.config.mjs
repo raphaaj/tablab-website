@@ -23,6 +23,14 @@ export default defineConfig([
     'next-env.d.ts',
   ]),
   {
+    rules: {
+      'no-warning-comments': [
+        'error',
+        { terms: ['todo', 'fixme', 'hack', 'xxx'], location: 'anywhere' },
+      ],
+    },
+  },
+  {
     files: ['**/*.{ts,tsx,mjs}'],
     rules: {
       'no-restricted-imports': [

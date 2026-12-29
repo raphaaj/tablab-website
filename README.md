@@ -51,6 +51,8 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 feat(editor): download the tablature as a PDF
 ```
 
+Comments only give reasons that the code can't show. They never describe what the code does, nor mention future work or known defects. The full rule is under "Conventions" in [`CLAUDE.md`](CLAUDE.md).
+
 Most behaviour is tested through the running app, by the end-to-end tests. Unit tests are for the logic in `src/lib/`, and for API failures that no request can cause.
 
 ## End-to-end tests
