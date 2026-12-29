@@ -11,6 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The ruleset of main requires "checks" and "e2e" by their `name`. Renaming one
+  # without updating the ruleset leaves every pull request waiting forever.
   checks:
     name: Lint, formatting, types and unit tests
     runs-on: ubuntu-latest
