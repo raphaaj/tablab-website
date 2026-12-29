@@ -1,6 +1,5 @@
 import { Locator } from '@playwright/test';
 
-/** Every riff that may be shown, row by row, without trailing spaces. */
 export const RIFFS: Record<string, string[]> = {
   'Black Sabbath - Paranoid Riff': [
     '      | Black Sabbath - Paranoid Riff                              |',
@@ -52,7 +51,6 @@ export const RIFFS: Record<string, string[]> = {
     '6) ---|---------------------------------3--4---|-----------------------',
     '      |                                     x2 |',
   ],
-  // Has the same notes as "Eye Of The Tiger" on purpose: it is a known mistake, kept as it is.
   'Pink Floyd - Money Riff': [
     '      | Pink Floyd - Money Riff                |',
     '1) ---|----------------------------------------|-----------------------',
@@ -65,7 +63,6 @@ export const RIFFS: Record<string, string[]> = {
   ],
 };
 
-/** The rows of each block, as displayed. */
 export async function readBlocks(blocks: Locator): Promise<string[][]> {
   const texts = await blocks.allInnerTexts();
   return texts.map((text) =>

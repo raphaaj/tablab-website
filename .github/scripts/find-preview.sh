@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Waits for the Vercel preview of a commit and writes its URL to the `url` output of the step.
-# Needs GH_TOKEN, GITHUB_REPOSITORY and COMMIT_SHA.
+# `gh` reads GH_TOKEN, which GitHub Actions doesn't set by itself.
 set -euo pipefail
 
 : "${GITHUB_REPOSITORY:?}" "${COMMIT_SHA:?}"
 timeout_seconds="${PREVIEW_TIMEOUT_SECONDS:-600}"
 interval_seconds="${PREVIEW_INTERVAL_SECONDS:-10}"
 
-# The URL of the newest deployment of this exact commit, once it is ready.
 preview_url() {
   local ids id url
   # The bypass secret is sent to this URL, so only deployments made by Vercel count.
@@ -24,7 +22,6 @@ preview_url() {
   done
 }
 
-# The state of the build that Vercel reports on the commit: pending, success, failure or error.
 build_state() {
   gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT_SHA/status" \
     --jq '.statuses[] | select(.context == "Vercel") | .state'

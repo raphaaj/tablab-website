@@ -8,7 +8,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { FC } from 'react';
 
 export interface DownloadButtonProps {
-  /** What was compiled, whatever is in the form since. */
   compiledTablature: TablatureRequest;
 }
 

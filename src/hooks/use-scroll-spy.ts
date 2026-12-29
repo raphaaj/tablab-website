@@ -9,10 +9,6 @@ interface SpiedElementBoundingClientRectData {
   elementId: string;
 }
 
-/**
- * Tracks which of the given element ids is the closest one to the top of the viewport, so that a
- * table of contents can highlight the section currently being read.
- */
 export function useScrollSpy(elementIdsToSpy: string[]): string | null {
   const [activeElementId, setActiveElementId] = useState<string | null>(null);
 

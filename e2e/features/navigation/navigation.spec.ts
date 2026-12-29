@@ -10,7 +10,6 @@ import {
   switchLanguage,
 } from '@e2e/support/layout';
 
-/** Text that only appears in one page and language. */
 const TEXT_UNIQUE_TO_PAGE: Record<Locale, Record<PageName, string>> = {
   'pt-BR': {
     home: 'Escreva Tablaturas de Forma Simples',

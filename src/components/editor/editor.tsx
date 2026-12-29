@@ -21,7 +21,6 @@ import { FC, ReactNode, useRef } from 'react';
 const NUMBER_OF_PLACEHOLDER_BLOCKS = 3;
 
 export interface EditorProps {
-  /** What is shown above the form. */
   children?: ReactNode;
 }
 

@@ -7,7 +7,6 @@ import type {
 } from '@/lib/tablature-request/tablature-request';
 
 export type TablatureApiRequestOptions = {
-  /** The language of the messages in the response. */
   locale: string;
   signal?: AbortSignal;
 };
@@ -16,7 +15,6 @@ export type RequestedCompilation =
   | { success: true; tablature: CompileTablatureResponse }
   | { success: false; compilationErrors: TablatureInstructionCompilationError[] };
 
-/** Compiles a tablature through the API. Rejects when it fails for any reason but the instructions. */
 export async function requestTablatureCompilation(
   request: CompileTablatureRequest,
   { locale, signal }: TablatureApiRequestOptions
@@ -42,7 +40,6 @@ export async function requestTablatureCompilation(
   throw new Error(`The tablature could not be compiled (status ${response.status})`);
 }
 
-/** Creates the PDF of a tablature through the API. Rejects when it fails for any reason. */
 export async function requestTablaturePdf(
   request: TablatureRequest,
   { locale, signal }: TablatureApiRequestOptions

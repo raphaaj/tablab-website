@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { LOCALES, PAGES, expectPageUrl, pagePath } from '@e2e/support/pages';
 import { switchLanguage } from '@e2e/support/layout';
 
-/** The path of a page without its language prefix, as in links shared before URLs had a language. */
+// Links shared before URLs had a language must keep working.
 const UNPREFIXED_PATHS = { home: '/', editor: '/editor', about: '/about' };
 
 test.describe('a URL without a language prefix', () => {

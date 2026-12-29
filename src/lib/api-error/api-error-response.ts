@@ -10,7 +10,6 @@ const STATUS_BY_CODE: Record<ApiErrorCause['code'], number> = {
   INTERNAL_ERROR: 500,
 };
 
-/** Creates the response for an error, with the message in the given language. */
 export async function createApiErrorResponse(
   cause: ApiErrorCause,
   locale: SupportedLocale

@@ -1,6 +1,6 @@
-// Adds the secret that opens a protected Vercel preview to every request. Playwright writes the
-// headers it sends to its reports and traces, so it must talk to this proxy, not to the preview.
-// `playwright.config.ts` runs this file with Node.js alone, so it can't import through `@e2e/*`.
+// Playwright writes the headers it sends to its reports and traces, so it can't be the one that
+// sends the secret of the preview. `playwright.config.ts` runs this file with Node.js alone, so it
+// can't import through `@e2e/*`.
 import http from 'node:http';
 import https from 'node:https';
 
@@ -25,7 +25,6 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-/** Moves a URL from one origin to another. Relative URLs and those of other origins don't change. */
 function changeOrigin(url: string, from: string, to: string): string {
   if (!URL.canParse(url)) return url;
   const { origin, pathname, search, hash } = new URL(url);
@@ -46,7 +45,7 @@ function requestHeaders(original: http.IncomingHttpHeaders): http.OutgoingHttpHe
   return headers;
 }
 
-/** A list of names and values, which keeps repeated headers such as `Set-Cookie` apart. */
+// One flat list, because an object would merge repeated headers such as `Set-Cookie`.
 function responseHeaders(rawHeaders: string[]): string[] {
   const headers: string[] = [];
   for (let index = 0; index < rawHeaders.length; index += 2) {
@@ -99,7 +98,7 @@ const server = http.createServer((request, response) => {
   request.pipe(forwarded);
 });
 
-/** Stops before any test runs if the secret is wrong, since every test would see a sign-in page. */
+// If the secret is wrong, every test would see a sign-in page.
 async function checkAccess() {
   const page = await fetch(new URL('/en-US', PREVIEW), {
     headers: BYPASS_HEADERS,

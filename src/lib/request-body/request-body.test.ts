@@ -2,7 +2,6 @@ import { readRequestBody } from '@/lib/request-body/request-body';
 
 const MAX_BYTES = 10;
 
-/** A request that sends its body in parts, counting how many are read. */
 function createRequest(parts: Uint8Array[], headers: HeadersInit = {}) {
   let partsRead = 0;
   const body = new ReadableStream<Uint8Array>(

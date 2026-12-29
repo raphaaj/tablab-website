@@ -1,16 +1,12 @@
 import { Locale } from '@e2e/support/pages';
 
 export interface Section {
-  /** What follows `#` in a link to the section. */
   anchor: string;
   name: string;
-  /** The start of each explanation and note. */
   explanationStarts: string[];
-  /** How the instruction is written: the extended notation, then the short one, if it has both. */
   syntaxes: string[];
 }
 
-/** Every section of the page, in order. */
 export const SECTIONS: Record<Locale, Section[]> = {
   'pt-BR': [
     {

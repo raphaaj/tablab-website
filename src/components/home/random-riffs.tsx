@@ -8,10 +8,8 @@ import { FC, useState, useSyncExternalStore } from 'react';
 
 const NUMBER_OF_RIFFS = 3;
 
-/**
- * Holds the riffs chosen for one visit. The choice is made on subscription, which happens only in
- * the browser and after hydration, so rendering stays pure and matches the prerendered page.
- */
+// The choice is made on subscription, which happens only in the browser and after hydration, so
+// rendering stays pure and matches the prerendered page.
 function createRiffsChoice(numberOfAvailableRiffs: number) {
   let chosenIndexes: number[] | null = null;
 
@@ -28,7 +26,6 @@ function createRiffsChoice(numberOfAvailableRiffs: number) {
 const getChosenIndexesOnServer = () => null;
 
 export interface RandomRiffsProps {
-  /** The blocks of each available riff. */
   riffs: string[][][];
 }
 

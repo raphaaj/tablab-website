@@ -28,7 +28,7 @@ export interface TopAppBarProps {
   currentPath: string;
 }
 
-// Mobile has these controls in the bottom bar. They are hidden with CSS, because the prerendered page
+// Mobile has these controls in the bottom bar. CSS hides them here, because the prerendered page
 // doesn't know the screen size, and would move once scripts removed them.
 const HIDDEN_ON_MOBILE = { display: { xs: 'none', sm: 'block' } };
 

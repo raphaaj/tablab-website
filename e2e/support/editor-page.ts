@@ -38,7 +38,6 @@ const LABELS: Record<Locale, EditorLabels> = {
   },
 };
 
-/** The editor page, described by what a user sees in it. */
 export class EditorPage {
   public readonly main: Locator;
   public readonly instructions: Locator;
@@ -49,7 +48,6 @@ export class EditorPage {
   public readonly showOptionsButton: Locator;
   public readonly hideOptionsButton: Locator;
   public readonly compileButton: Locator;
-  /** The blocks of the tablature, or their placeholders while it compiles. */
   public readonly blocks: Locator;
 
   public constructor(
@@ -110,7 +108,6 @@ export class EditorPage {
     return this.main.getByRole('table', { name, exact: true });
   }
 
-  /** The text of each row of a compiled block, from the header to the footer. */
   public async rowsOfBlock(number: number): Promise<string[]> {
     const rows = this.block(number).getByRole('row');
     // Placeholders have rows too, but without text.

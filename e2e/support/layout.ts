@@ -10,7 +10,7 @@ interface LayoutLabels {
   languages: Record<Locale, string>;
 }
 
-/** The tooltips of the mobile bar. Those of the desktop bar repeat the label of their control. */
+// The tooltips of the desktop bar repeat the label of their control.
 const MOBILE_TOOLTIPS: Record<Locale, { links: Record<PageName, string>; options: string }> = {
   'pt-BR': { links: { home: 'Início', editor: 'Editor', about: 'Sobre' }, options: 'Mais opções' },
   'en-US': { links: { home: 'Home', editor: 'Editor', about: 'About' }, options: 'More options' },
@@ -35,7 +35,6 @@ const LABELS: Record<Locale, LayoutLabels> = {
   },
 };
 
-/** The bar with the page links: at the top on desktop, at the bottom on mobile. */
 export function navigationBar(page: Page, locale: Locale, isMobile: boolean): Locator {
   const labels = LABELS[locale];
 
@@ -50,7 +49,6 @@ export function navigationLink(bar: Locator, name: PageName, locale: Locale): Lo
   return bar.getByRole('link', { name: LABELS[locale].links[name], exact: true });
 }
 
-/** The name of the app, in the top bar. */
 export function brandLink(page: Page): Locator {
   return page.getByRole('banner').getByRole('link', { name: 'Tablab', exact: true });
 }
@@ -60,7 +58,6 @@ export function gitHubLink(page: Page, locale: Locale): Locator {
   return page.getByRole('link', { name: LABELS[locale].gitHub, exact: true });
 }
 
-/** The controls that show a tooltip, with its text. */
 export function controlsWithTooltip(page: Page, locale: Locale, isMobile: boolean) {
   const labels = LABELS[locale];
   const bar = navigationBar(page, locale, isMobile);
@@ -85,7 +82,6 @@ export function controlsWithTooltip(page: Page, locale: Locale, isMobile: boolea
   ];
 }
 
-/** An item of the menu that `openLayoutMenu` opens, found only while it is open. */
 function layoutMenuItem(page: Page, locale: Locale, isMobile: boolean): Locator {
   const labels = LABELS[locale];
 
@@ -94,7 +90,6 @@ function layoutMenuItem(page: Page, locale: Locale, isMobile: boolean): Locator 
     : page.getByRole('menuitem', { name: labels.languages[locale], exact: true });
 }
 
-/** Opens the language menu on desktop, or the options menu on mobile, and returns an item of it. */
 export async function openLayoutMenu(
   page: Page,
   locale: Locale,
@@ -128,7 +123,7 @@ export async function switchLanguage(page: Page, from: Locale, to: Locale, isMob
   await expect(layoutMenuItem(page, to, isMobile)).toHaveCount(0);
 }
 
-/** Retries the click, which has no effect until the page finishes loading its scripts. */
+// The click has no effect until the page finishes loading its scripts.
 async function openMenu(button: Locator, menuContent: Locator) {
   await expect(async () => {
     if (!(await menuContent.isVisible())) await button.click({ timeout: 1000 });

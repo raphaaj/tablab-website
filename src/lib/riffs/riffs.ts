@@ -42,7 +42,6 @@ export const RIFFS_INSTRUCTIONS: string[] = [
   merge { 5-3 4-5 3-5 } spacing(2) merge { 6-3 5-5 4-5 } merge { 6-4 5-6 4-6 }
   spacing(3) footer(x2)
   `,
-  // Has the same notes as "Eye Of The Tiger": a known mistake, kept as it is.
   `
   header (Pink Floyd - Money Riff)
   merge { 5-3 4-5 3-5 } spacing(4) 
@@ -52,7 +51,6 @@ export const RIFFS_INSTRUCTIONS: string[] = [
   `,
 ].map((instructions) => instructions.replace(/[\r\n]/g, '').trim());
 
-/** Compiles each riff to its blocks. Throws when one doesn't compile, so that the build fails. */
 export async function compileRiffs(riffsInstructions: string[]): Promise<string[][][]> {
   return Promise.all(
     riffsInstructions.map((instructions) =>

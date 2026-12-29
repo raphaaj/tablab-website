@@ -1,7 +1,3 @@
-/**
- * Reads the text of a request body, or returns null when it has more than `maxBytes` bytes, without
- * reading the rest of it.
- */
 export async function readRequestBody(request: Request, maxBytes: number): Promise<string | null> {
   if (Number(request.headers.get('Content-Length')) > maxBytes) return null;
   if (!request.body) return '';

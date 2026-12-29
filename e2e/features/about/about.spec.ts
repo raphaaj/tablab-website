@@ -75,7 +75,7 @@ for (const locale of LOCALES) {
       const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
 
       const example = main.getByRole('button', { name: '3-7\\5', exact: true });
-      // Retries the click, which has no effect until the page finishes loading its scripts.
+      // The click has no effect until the page finishes loading its scripts.
       await expect(async () => {
         await example.click();
         await expect(confirmation).toBeVisible({ timeout: 1000 });

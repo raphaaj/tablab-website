@@ -2,7 +2,6 @@ import { defineConfig, devices, PlaywrightTestConfig } from '@playwright/test';
 import { selectedFeatures } from './e2e/support/features';
 import { BASE_URL, IS_REMOTE_TARGET, LOCAL_PORT, USES_PREVIEW_PROXY } from './e2e/support/target';
 
-/** What has to run during the tests: the app, the proxy to a protected preview, or nothing. */
 function webServer(): PlaywrightTestConfig['webServer'] {
   if (IS_REMOTE_TARGET && !USES_PREVIEW_PROXY) return undefined;
 

@@ -63,10 +63,7 @@ export async function compileTablature(
   };
 }
 
-/**
- * Compiles instructions that are part of the app and returns the blocks. Throws when they are
- * invalid, which makes the build fail.
- */
+// For instructions that are part of the app: an invalid one must fail the build.
 export async function compileTablatureOrThrow(
   instructions: string,
   options: TablatureCompilationOptions

@@ -18,7 +18,6 @@ import type { z } from 'zod';
 export type TablatureEndpoint<TRequest extends TablatureRequest> = {
   schema: z.ZodType<TRequest>;
   getRowsLength: (request: TRequest) => number;
-  /** Creates the response with the blocks of the compiled tablature. */
   createResponse: (
     request: TRequest,
     blocks: string[][],
@@ -26,7 +25,6 @@ export type TablatureEndpoint<TRequest extends TablatureRequest> = {
   ) => Response | Promise<Response>;
 };
 
-/** Answers a request with its compiled tablature, or with the error that prevents it. */
 export async function respondToTablatureRequest<TRequest extends TablatureRequest>(
   request: Request,
   { schema, getRowsLength, createResponse }: TablatureEndpoint<TRequest>

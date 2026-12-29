@@ -3,12 +3,10 @@ import { Locale } from './pages';
 
 type Fields = Record<string, unknown>;
 
-/** Methods that neither endpoint accepts. */
 const WRONG_METHODS = ['GET', 'PUT', 'PATCH', 'DELETE'];
 
 const MAX_BODY_SIZE = 1024 * 1024;
 
-/** Invalid values of the fields that both endpoints have. `undefined` leaves the field out. */
 const COMMON_INVALID_FIELDS: Record<string, Record<string, unknown>> = {
   initialSpacing: {
     missing: undefined,
@@ -42,7 +40,6 @@ const COMMON_INVALID_FIELDS: Record<string, Record<string, unknown>> = {
   title: { 'an array': [], 'an object': {}, 'a number': 1 },
 };
 
-/** Why an instruction is invalid in a 6-string tablature. */
 const INSTRUCTION_MESSAGES = {
   string: {
     'pt-BR': 'O valor indicado para a corda deve estar entre 1 e 6',
@@ -56,7 +53,6 @@ const INSTRUCTION_MESSAGES = {
 
 const OTHER_LOCALE: Record<Locale, Locale> = { 'pt-BR': 'en-US', 'en-US': 'pt-BR' };
 
-/** The message of each error that a request can cause, by its code. */
 const ERROR_MESSAGES = {
   VALIDATION_ERROR: {
     'pt-BR': 'Erros de validação identificados',
@@ -76,12 +72,9 @@ const ERROR_MESSAGES = {
   },
 } satisfies Record<string, Record<Locale, string>>;
 
-/** Registers the tests for the errors that both endpoints share. */
 export function testApiErrors(options: {
   path: string;
-  /** A request with every required field. */
   validRequest: Fields;
-  /** Invalid values of the fields that only this endpoint has. */
   ownInvalidFields?: Record<string, Record<string, unknown>>;
 }): void {
   const { path, validRequest } = options;
@@ -92,7 +85,7 @@ export function testApiErrors(options: {
       headers: acceptLanguage ? { 'Accept-Language': acceptLanguage } : {},
     });
 
-  /** Sends a valid request, made larger by spaces that don't change its meaning. */
+  // Trailing spaces don't change the meaning of JSON.
   const postWithSize = (request: APIRequestContext, size: number, acceptLanguage = 'pt-BR') =>
     request.post(path, {
       data: Buffer.from(JSON.stringify(validRequest).padEnd(size)),
@@ -180,7 +173,7 @@ export function testApiErrors(options: {
         test(`malformed JSON has no details, in ${locale}`, async ({ request }) => {
           const response = await request.post(path, {
             headers: { 'Content-Type': 'application/json', 'Accept-Language': locale },
-            // Cut short. A buffer, because Playwright would turn an invalid string into valid JSON.
+            // A buffer, because Playwright would turn an invalid string into valid JSON.
             data: Buffer.from(JSON.stringify(validRequest).slice(0, -1)),
           });
 
@@ -277,7 +270,6 @@ export function testApiErrors(options: {
   });
 }
 
-/** Expects an error response with a status and a code. */
 async function expectError(
   response: APIResponse,
   status: number,
@@ -287,7 +279,6 @@ async function expectError(
   expect(await response.json()).toMatchObject({ code });
 }
 
-/** Expects a status, showing the body when it differs. */
 export async function expectStatus(response: APIResponse, status: number): Promise<void> {
   const body = response.status() === status ? '' : await response.text();
   expect(response.status(), body).toBe(status);

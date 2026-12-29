@@ -12,7 +12,6 @@ export interface TablatureSkeletonProps {
   numberOfRowsPerBlock: number;
 }
 
-/** The placeholder of a tablature that is still being compiled. */
 const TablatureSkeleton: FC<TablatureSkeletonProps> = ({
   hasObservations = false,
   hasTitle = false,
