@@ -1,5 +1,6 @@
+import TablatureDownloadFailureNotifier from '@/components/tablature/tablature-download-failure-notifier';
 import BaseLayout from '@/components/layout/base-layout';
-import { SnackbarContextProvider } from '@/contexts/snackbar/snackbar-context';
+import { SnackbarProvider } from '@/contexts/snackbar/snackbar-provider';
 import { gloriaHallelujah, montserrat, sourceCodePro } from '@/fonts';
 import { routing } from '@/i18n/routing';
 import { COLOR_PRIMARY_MAIN } from '@/theme/colors';
@@ -55,9 +56,10 @@ export default async function RootLayout({ children, params }: Readonly<RootLayo
           <LocalizedThemeProvider locale={locale}>
             <CssBaseline />
             <NextIntlClientProvider>
-              <SnackbarContextProvider>
+              <SnackbarProvider>
+                <TablatureDownloadFailureNotifier />
                 <BaseLayout locale={locale}>{children}</BaseLayout>
-              </SnackbarContextProvider>
+              </SnackbarProvider>
             </NextIntlClientProvider>
           </LocalizedThemeProvider>
         </AppRouterCacheProvider>

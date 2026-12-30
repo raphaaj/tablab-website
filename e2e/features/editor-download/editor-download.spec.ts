@@ -21,6 +21,8 @@ const MESSAGES = {
   },
 } satisfies Record<Locale, Record<string, string>>;
 
+const COPY_CONFIRMATION = 'Copied to the clipboard.';
+
 for (const locale of LOCALES) {
   const messages = MESSAGES[locale];
 
@@ -181,4 +183,33 @@ test('explains a failure after leaving the editor and switching language', async
   await expect(
     page.getByRole('alert').filter({ hasText: MESSAGES['en-US'].failure })
   ).toBeVisible();
+});
+
+test('a failure replaces the message that is still open', async ({ page, context, isMobile }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const editor = new EditorPage(page, 'en-US');
+  await editor.open();
+  await editor.compile('1-0');
+
+  let respond = () => {};
+  const held = new Promise<void>((resolve) => (respond = resolve));
+  await page.route(DOWNLOAD_ENDPOINT, async (route) => {
+    await held;
+    await route.fulfill({ status: 500, json: {} });
+  });
+  await editor.main.getByRole('button', { name: MESSAGES['en-US'].download }).click();
+  await navigationLink(navigationBar(page, 'en-US', isMobile), 'about', 'en-US').click();
+  await expect(editor.instructions).toBeHidden();
+
+  const confirmation = page.getByRole('alert').filter({ hasText: COPY_CONFIRMATION });
+  await page.getByRole('main').getByRole('button', { name: '3-7\\5', exact: true }).click();
+  await expect(confirmation).toBeVisible();
+  // Stops the countdown that would close it, so that only the failure can.
+  await confirmation.hover();
+  respond();
+
+  await expect(
+    page.getByRole('alert').filter({ hasText: MESSAGES['en-US'].failure })
+  ).toBeVisible();
+  await expect(confirmation).toBeHidden();
 });
