@@ -1,7 +1,6 @@
 'use client';
 
-import { useSnackbarContext } from '@/contexts/snackbar/snackbar-context';
-import { EnqueueSnackbarAction } from '@/contexts/snackbar/snackbar-reducer';
+import { useShowSnackbar } from '@/contexts/snackbar/snackbar-provider';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
@@ -16,7 +15,7 @@ export interface ChipCodeProps {
 const CHIP_CODE_COPY_BUTTON_CONTAINER_CLASS_NAME = 'ChipCode-copyButtonContainer';
 
 const ChipCode: FC<ChipCodeProps> = ({ code, copyButtonIcon, snackbarMessage }) => {
-  const { dispatchSnackbarAction } = useSnackbarContext();
+  const showSnackbar = useShowSnackbar();
 
   const isCopyable = snackbarMessage !== undefined;
   const showsCopyButton = isCopyable && !!copyButtonIcon;
@@ -30,8 +29,8 @@ const ChipCode: FC<ChipCodeProps> = ({ code, copyButtonIcon, snackbarMessage }) 
       return;
     }
 
-    dispatchSnackbarAction(new EnqueueSnackbarAction({ message: snackbarMessage }));
-  }, [code, dispatchSnackbarAction, isCopyable, snackbarMessage]);
+    showSnackbar({ message: snackbarMessage });
+  }, [code, isCopyable, showSnackbar, snackbarMessage]);
 
   return (
     <Box

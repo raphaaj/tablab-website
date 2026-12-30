@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 
 type SnackbarSeverity = AlertColor;
 
-interface SnackbarData {
+export interface SnackbarData {
   message: ReactNode;
   severity?: SnackbarSeverity;
   title?: ReactNode;
@@ -17,6 +17,7 @@ interface SnackbarQueueItem {
 export interface SnackbarState {
   currentSnackbar: SnackbarQueueItem | null;
   isSnackbarOpen: boolean;
+  nextSnackbarKey: number;
   snackbarQueueItems: SnackbarQueueItem[];
 }
 
@@ -26,6 +27,7 @@ export function createInitialSnackbarState(
   return {
     currentSnackbar: initialState?.currentSnackbar ?? null,
     isSnackbarOpen: initialState?.isSnackbarOpen ?? false,
+    nextSnackbarKey: initialState?.nextSnackbarKey ?? 0,
     snackbarQueueItems: initialState?.snackbarQueueItems ?? [],
   };
 }
@@ -89,9 +91,10 @@ export function snackbarReducer(state: SnackbarState, action: SnackbarAction): S
 
     return {
       ...state,
+      nextSnackbarKey: state.nextSnackbarKey + 1,
       snackbarQueueItems: state.snackbarQueueItems.concat([
         {
-          key: new Date().getTime(),
+          key: state.nextSnackbarKey,
           snackbar: enqueueSnackbarAction.snackbar,
         },
       ]),

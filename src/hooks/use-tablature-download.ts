@@ -12,7 +12,7 @@ let isDownloading = false;
 let handleFailure = () => {};
 const listeners = new Set<() => void>();
 
-// Called from the layout, which is there on every page, so that a failure is explained wherever the
+// Must be called from something present on every page, so that a failure is explained wherever the
 // user is by then, in the language in use.
 export function useTablatureDownloadFailure(onFailure: () => void): void {
   useEffect(() => {
