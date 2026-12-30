@@ -212,6 +212,17 @@ for (const locale of LOCALES) {
   });
 }
 
+test('compiles instructions written over several lines', async ({ page }) => {
+  const editor = new EditorPage(page, 'en-US');
+  await editor.open();
+
+  await editor.compile('1-0\n6-3\nrepeat(2) {\n  1-5\n}');
+
+  const rows = await editor.rowsOfBlock(1);
+  expect(rows[1]).toMatch(/^1\) ---0-------5---5-*$/);
+  expect(rows[6]).toMatch(/^6\) -------3-*$/);
+});
+
 test('shows and hides the advanced options, keeping their values', async ({ page }) => {
   const editor = new EditorPage(page, 'pt-BR');
   await editor.open();

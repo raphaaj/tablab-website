@@ -184,7 +184,7 @@
       },
       "tablatureComposition": {
         "name": "Composing the Tablature",
-        "introduction": "In order to compose a tablature in Tablab, first, it is necessary to identify the sequence of instructions required to write the notes of the desired tablature. Then, consolidate these instructions with spaces into a single instruction. Tablab will use this final instruction to generate your tablature.",
+        "introduction": "In order to compose a tablature in Tablab, first, it is necessary to identify the sequence of instructions required to write the notes of the desired tablature. Then, write these instructions in order, separated by spaces or line breaks. Tablab will use this sequence to generate your tablature.",
         "actions": {
           "goToEditor": {
             "label": "Go to Editor"

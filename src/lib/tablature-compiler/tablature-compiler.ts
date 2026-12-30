@@ -40,7 +40,7 @@ export async function compileTablature(
     methodInstructionAlias2IdentifierMap: METHOD_INSTRUCTION_ALIAS_TO_IDENTIFIER_MAP,
   });
 
-  const parsedInstructions = await parser.parseAllAsync(instructions);
+  const parsedInstructions = await parser.parseAllAsync(replaceWhitespaceWithSpaces(instructions));
 
   const failedWriteResults: BaseWriteResult[] = [];
   for (const parsedInstruction of parsedInstructions) {
@@ -61,6 +61,12 @@ export async function compileTablature(
     tablatureCompiledSuccessfully: false,
     compilationErrors: failedWriteResults.map(toTablatureInstructionCompilationError),
   };
+}
+
+// The parser only separates instructions at spaces. Each character is replaced by exactly one space
+// because the compilation errors have positions in the original text.
+function replaceWhitespaceWithSpaces(instructions: string): string {
+  return instructions.replace(/\s/g, ' ');
 }
 
 // For instructions that are part of the app: an invalid one must fail the build.
