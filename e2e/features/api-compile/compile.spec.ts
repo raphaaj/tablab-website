@@ -120,6 +120,74 @@ test.describe('a valid request returns 201 with the compiled tablature', () => {
   }
 });
 
+test.describe('any whitespace separates instructions', () => {
+  const ROW_WITHOUT_NOTES = '-'.repeat(30);
+
+  const cases: Record<string, { instructions: string; string4?: string; string5: string }> = {
+    'a line break': { instructions: '5-7\n5-8', string5: '-7-8-' },
+    'several line breaks': { instructions: '5-7\n5-8\n\n5-9\n5-10', string5: '-7-8-9-10-' },
+    'a Windows line break': { instructions: '5-7\r\n5-8', string5: '-7-8-' },
+    'a tab character': { instructions: '5-7\t5-8', string5: '-7-8-' },
+    'a non-breaking space': { instructions: '5-7\u00a05-8', string5: '-7-8-' },
+    'a line break after a repeat': { instructions: 'r(2){5-7}\n5-8', string5: '-7-7-8-' },
+    'a line break inside a repeat': {
+      instructions: 'r(2) { 5-7\n5-8 }',
+      string5: '-7-8-7-8-',
+    },
+    'a line break before the child instructions': {
+      instructions: 'r(2)\n{ 5-7 5-8 }',
+      string5: '-7-8-7-8-',
+    },
+    'a line break inside a merge': {
+      instructions: 'm { 4-5\n5-7 }',
+      string4: '-5-',
+      string5: '-7-',
+    },
+    'a line break before a spacing': {
+      instructions: '5-7\ns(3) 5-8 5-9',
+      string5: '-7---8---9---',
+    },
+  };
+
+  for (const [description, { instructions, string4 = '', string5 }] of Object.entries(cases)) {
+    test(description, async ({ request }) => {
+      const response = await request.post(PATH, { data: { ...VALID_REQUEST, instructions } });
+
+      await expectStatus(response, 201);
+      const { tablature } = await response.json();
+      expect(tablature).toHaveLength(1);
+      expect(tablature[0].slice(1, -1)).toEqual([
+        ROW_WITHOUT_NOTES,
+        ROW_WITHOUT_NOTES,
+        ROW_WITHOUT_NOTES,
+        string4.padEnd(30, '-'),
+        string5.padEnd(30, '-'),
+        ROW_WITHOUT_NOTES,
+      ]);
+    });
+  }
+
+  test('except inside a header, where it is written as a space', async ({ request }) => {
+    const response = await request.post(PATH, {
+      data: { ...VALID_REQUEST, instructions: 'header(my\nsong\t1) 5-7' },
+    });
+
+    await expectStatus(response, 201);
+    expect((await response.json()).tablature[0][0]).toBe(' | my song 1'.padEnd(30));
+  });
+
+  test('so an invalid instruction after a line break is reported', async ({ request }) => {
+    const response = await request.post(PATH, {
+      data: { ...VALID_REQUEST, instructions: '5-7\r\nhello' },
+    });
+
+    await expectStatus(response, 422);
+    expect((await response.json()).details).toMatchObject([
+      { instruction: 'hello', startIndex: 5, endIndex: 9 },
+    ]);
+  });
+});
+
 testApiErrors({
   path: PATH,
   validRequest: VALID_REQUEST,

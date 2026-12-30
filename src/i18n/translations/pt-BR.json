@@ -184,7 +184,7 @@
       },
       "tablatureComposition": {
         "name": "Compondo a Tablatura",
-        "introduction": "Para compor uma tablatura no Tablab, é necessário, primeiramente, identificar a sequência de instruções necessárias para escrever as notas da tablatura desejada. Após isso, essas instruções devem ser unificadas de forma espaçada, em uma única instrução. O Tablab irá utilizar essa instrução final para gerar a sua tablatura.",
+        "introduction": "Para compor uma tablatura no Tablab, é necessário, primeiramente, identificar a sequência de instruções necessárias para escrever as notas da tablatura desejada. Após isso, essas instruções devem ser escritas em ordem, separadas por espaços ou quebras de linha. O Tablab irá utilizar essa sequência para gerar a sua tablatura.",
         "actions": {
           "goToEditor": {
             "label": "Ir para o Editor"

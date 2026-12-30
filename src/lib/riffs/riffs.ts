@@ -49,7 +49,7 @@ export const RIFFS_INSTRUCTIONS: string[] = [
   merge { 5-3 4-5 3-5 } spacing(2) merge { 6-3 5-5 4-5 } merge { 6-4 5-6 4-6 }
   spacing(3) footer(x2)
   `,
-].map((instructions) => instructions.replace(/[\r\n]/g, '').trim());
+];
 
 export async function compileRiffs(riffsInstructions: string[]): Promise<string[][][]> {
   return Promise.all(
