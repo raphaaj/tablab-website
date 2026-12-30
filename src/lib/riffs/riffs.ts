@@ -44,10 +44,8 @@ export const RIFFS_INSTRUCTIONS: string[] = [
   `,
   `
   header (Pink Floyd - Money Riff)
-  merge { 5-3 4-5 3-5 } spacing(4) 
-  repeat(2) { merge { 5-3 4-5 3-5 } spacing(2) merge { 5-1 4-3 3-3 } merge { 5-3 4-5 3-5 } spacing(4) }
-  merge { 5-3 4-5 3-5 } spacing(2) merge { 6-3 5-5 4-5 } merge { 6-4 5-6 4-6 }
-  spacing(3) footer(x2)
+  5-2 3-4 spacing(1) 4-4 5-2 spacing(3) 6-2 5-0 5-2 4-0
+  footer(x4)
   `,
 ];
 
